@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import sulcraft.qmkraft.core.*;
+import sulcraft.qmkraft.compat.minecraft.v26_3.audio.MinecraftWidgetAudio;
 import sulcraft.qmkraft.compat.enhanced.v3_5_3.mixin.TouchPadAccessor;
 
 import java.util.HashSet;
@@ -45,7 +46,9 @@ public final class TouchAdapter {
             if (widget.isPageAction()) {
                 if (WidgetRuntime.registry()
                         .claim(finger, widget.id())) {
-                    WidgetRuntime.navigate(widget.action());
+                    if (WidgetRuntime.navigate(widget.action())) {
+                        MinecraftWidgetAudio.play(widget.sound());
+                    }
                     return true;
                 }
 
@@ -56,6 +59,7 @@ public final class TouchAdapter {
                 if (WidgetRuntime.registry()
                         .claim(finger, widget.id())) {
                     WidgetRuntime.toggleLayer(widget.action());
+                    MinecraftWidgetAudio.play(widget.sound());
                     WidgetRuntime.registry().acknowledge(widget.id());
                     return true;
                 }
@@ -67,8 +71,8 @@ public final class TouchAdapter {
                 if (WidgetRuntime.registry()
                         .claim(finger, widget.id())) {
                     if (WidgetRuntime.actions()
-                            .isAvailable(widget.action())) {
-                        WidgetRuntime.actions().execute(widget.action());
+                            .execute(widget.action())) {
+                        MinecraftWidgetAudio.play(widget.sound());
                         WidgetRuntime.registry().acknowledge(widget.id());
                     }
                     return true;
@@ -90,6 +94,7 @@ public final class TouchAdapter {
             if (binding == null) continue;
 
             if (WidgetRuntime.registry().claim(finger, widget.id())) {
+                MinecraftWidgetAudio.play(widget.sound());
                 if ("tap".equals(widget.mode())) {
                     binding.fakePress();
                     WidgetRuntime.registry().acknowledge(widget.id());

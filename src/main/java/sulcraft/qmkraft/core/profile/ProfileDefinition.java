@@ -104,8 +104,16 @@ public record ProfileDefinition(
         Position position,
         Appearance appearance,
         Action action,
-        String state
+        String state,
+        sulcraft.qmkraft.core.audio.WidgetSound sound
     ) {
+        public Widget(
+            String id, String type, Position position,
+            Appearance appearance, Action action, String state
+        ) {
+            this(id, type, position, appearance, action, state, null);
+        }
+
         public Widget(
             String id, String type, Position position,
             Appearance appearance, Action action

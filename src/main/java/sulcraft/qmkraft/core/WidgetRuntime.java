@@ -142,7 +142,8 @@ public final class WidgetRuntime {
             sulcraft.qmkraft.core.appearance.WidgetStyle.from(
                 widget.appearance()
             ),
-            widget.state()
+            widget.state(),
+            widget.sound()
         );
     }
 
