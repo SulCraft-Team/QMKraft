@@ -4,6 +4,8 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 
 import sulcraft.sultouchbuttons.core.WidgetRuntime;
+import sulcraft.sultouchbuttons.core.profile.ProfileManager;
+import sulcraft.sultouchbuttons.compat.fabric.ProfileCommands;
 import sulcraft.sultouchbuttons.core.profile.DefaultProfile;
 import sulcraft.sultouchbuttons.core.profile.ProfileStore;
 
@@ -15,6 +17,10 @@ public final class SulTouchButtons implements ClientModInitializer {
             .resolve("sultouchbuttons");
 
         var store = new ProfileStore(configDir);
+
+        var manager = new ProfileManager(store);
+        ProfileCommands.register(manager);
+
 
         try {
             var profile = store.loadOrCreateDefault();

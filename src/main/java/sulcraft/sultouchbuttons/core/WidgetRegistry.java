@@ -47,6 +47,10 @@ public final class WidgetRegistry {
         claims.keySet().retainAll(down);
     }
 
+    public boolean hasClaims() {
+        return !claims.isEmpty();
+    }
+
     public void clearClaims() {
         claims.clear();
     }
