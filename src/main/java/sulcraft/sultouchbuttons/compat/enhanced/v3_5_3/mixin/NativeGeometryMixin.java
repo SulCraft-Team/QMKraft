@@ -81,4 +81,45 @@ public abstract class NativeGeometryMixin {
             cir.setReturnValue(false);
         }
     }
+
+    @Inject(
+        method = "box(Ldev/isxander/controlify/touch/TouchButtons$Button;II)Ldev/isxander/controlify/touch/TouchButtons$Box;",
+        at = @At("RETURN"),
+        cancellable = true
+    )
+    private static void sulbuttons$closeGeometry(
+        @Coerce Object button,
+        int width,
+        int height,
+        CallbackInfoReturnable<Object> cir
+    ) {
+        String id = ((NativeButtonAccessor) button)
+            .sulbuttons$name();
+
+        if (!"close".equals(id))
+            return;
+
+        var control = WidgetRuntime.nativeControl(id);
+
+        if (control == null || control.size() == null)
+            return;
+
+        int unit = Math.max(
+            1, Math.round(height * control.size() / 20)
+        );
+
+        int side = unit * 20;
+
+        int x = Math.round(width * control.x());
+        int y = Math.round(height * control.y());
+
+        x = Math.max(0, Math.min(x, width - side));
+        y = Math.max(0, Math.min(y, height - side));
+
+        cir.setReturnValue(
+            NativeGeometry.createBox(
+                cir.getReturnValue(), x, y, unit
+            )
+        );
+    }
 }

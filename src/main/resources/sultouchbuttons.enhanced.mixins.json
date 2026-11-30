@@ -11,7 +11,9 @@
     "NativeGeometryMixin",
     "BindingStateMixin",
     "ControllerCleanupMixin",
-    "KeyEmulationMixin"
+    "KeyEmulationMixin",
+    "GuiTransitionMixin",
+    "MouseAccumulatorAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
