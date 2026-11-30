@@ -13,7 +13,7 @@ if [[ ! -x "$JAVA_HOME/bin/javac" ]]; then
     exit 1
 fi
 
-echo "=== SulTouchButtons Build ==="
+echo "=== QMKraft Build ==="
 java -version
 javac -version
 

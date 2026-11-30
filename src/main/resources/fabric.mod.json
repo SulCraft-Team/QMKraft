@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "sultouchbuttons",
+  "id": "qmkraft",
   "version": "${version}",
   "name": "QMKraft",
   "description": "Customizable touchscreen controls for Controlify Enhanced, with QMK-inspired layers and contextual input.",
@@ -10,10 +10,10 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "sulcraft.sultouchbuttons.SulTouchButtons"
+      "sulcraft.qmkraft.QMKraft"
     ],
     "modmenu": [
-      "sulcraft.sultouchbuttons.compat.modmenu.ModMenuIntegration"
+      "sulcraft.qmkraft.compat.modmenu.ModMenuIntegration"
     ]
   },
   "depends": {
@@ -24,8 +24,8 @@
     "controlify": "=3.5.3-3.6+mc26.3"
   },
   "mixins": [
-    "sultouchbuttons.enhanced.mixins.json",
-    "sultouchbuttons.allowmobilescroll.mixins.json"
+    "qmkraft.enhanced.mixins.json",
+    "qmkraft.allowmobilescroll.mixins.json"
   ],
   "suggests": {
     "modmenu": "*"
