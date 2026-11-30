@@ -40,6 +40,71 @@ public final class ProfileManager {
         activeLayout = layout;
     }
 
+    public java.util.List<ProfileStore.ProfileEntry>
+        listProfiles() throws IOException {
+
+        return store.listProfiles();
+    }
+
+    public String activeName() throws IOException {
+        return store.load(activeId).name();
+    }
+
+    public String createProfile(String name)
+        throws IOException {
+
+        String id = java.util.UUID.randomUUID().toString();
+
+        var profile = new ProfileDefinition(
+            1,
+            id,
+            name,
+            java.util.Map.of(
+                "gameplay",
+                new ProfileDefinition.Layout(
+                    java.util.List.of()
+                )
+            )
+        );
+
+        store.save(profile, false);
+        return id;
+    }
+
+    public String duplicateProfile(
+        String sourceId,
+        String name
+    ) throws IOException {
+
+        var original = store.load(sourceId);
+        String id = java.util.UUID.randomUUID().toString();
+
+        var copy = new ProfileDefinition(
+            original.schemaVersion(),
+            id,
+            name,
+            original.layouts()
+        );
+
+        store.save(copy, false);
+        return id;
+    }
+
+    public void renameProfile(String id, String name)
+        throws IOException {
+
+        var original = store.load(id);
+
+        var renamed = new ProfileDefinition(
+            original.schemaVersion(),
+            original.id(),
+            name,
+            original.layouts()
+        );
+
+        store.save(renamed, true);
+    }
+
     public String readActiveJson() throws IOException {
         return store.readJson(activeId);
     }

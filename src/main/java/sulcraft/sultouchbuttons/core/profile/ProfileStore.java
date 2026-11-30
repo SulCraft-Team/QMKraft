@@ -106,6 +106,68 @@ public final class ProfileStore {
         return profile;
     }
 
+    public record ProfileEntry(
+        String id,
+        String name,
+        String error
+    ) {
+        public boolean valid() {
+            return error == null;
+        }
+    }
+
+    public java.util.List<ProfileEntry> listProfiles()
+        throws IOException {
+
+        Files.createDirectories(profiles);
+
+        var result =
+            new java.util.ArrayList<ProfileEntry>();
+
+        try (var files = Files.list(profiles)) {
+            for (var file : files.toList()) {
+                String filename =
+                    file.getFileName().toString();
+
+                if (!Files.isRegularFile(file)
+                    || !filename.endsWith(".json")) {
+                    continue;
+                }
+
+                String id = filename.substring(
+                    0, filename.length() - 5
+                );
+
+                if (!ProfileValidator.validId(id)) {
+                    continue;
+                }
+
+                try {
+                    var profile = load(id);
+
+                    result.add(new ProfileEntry(
+                        id, profile.name(), null
+                    ));
+                } catch (Exception e) {
+                    result.add(new ProfileEntry(
+                        id, id, e.getMessage()
+                    ));
+                }
+            }
+        }
+
+        result.sort(
+            java.util.Comparator
+                .comparing(
+                    ProfileEntry::name,
+                    String.CASE_INSENSITIVE_ORDER
+                )
+                .thenComparing(ProfileEntry::id)
+        );
+
+        return java.util.List.copyOf(result);
+    }
+
     public ProfileDefinition loadOrCreateDefault()
         throws IOException {
 

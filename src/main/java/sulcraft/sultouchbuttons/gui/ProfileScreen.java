@@ -41,7 +41,7 @@ public final class ProfileScreen extends Screen {
 
         addRenderableWidget(
             Button.builder(
-                Component.literal("Edit JSON"),
+                Component.literal("View raw JSON"),
                 button -> openJsonEditor()
             )
             .bounds(x, y + 24, buttonWidth, 20)
