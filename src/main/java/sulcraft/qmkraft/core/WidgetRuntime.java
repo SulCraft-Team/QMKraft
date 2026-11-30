@@ -147,7 +147,27 @@ public final class WidgetRuntime {
         }).toList();
     }
 
-    public static void activate(
+    public static final class PreparedActivation {
+        private final WidgetRegistry registry;
+        private final LayerManager layers;
+        private final sulcraft.qmkraft.core.page.PageManager pages;
+        private final Map<String, ProfileDefinition.NativeControl>
+            nativeControls;
+
+        private PreparedActivation(
+            WidgetRegistry registry,
+            LayerManager layers,
+            sulcraft.qmkraft.core.page.PageManager pages,
+            Map<String, ProfileDefinition.NativeControl> nativeControls
+        ) {
+            this.registry = registry;
+            this.layers = layers;
+            this.pages = pages;
+            this.nativeControls = nativeControls;
+        }
+    }
+
+    public static PreparedActivation prepare(
         ProfileDefinition profile,
         String layoutId
     ) {
@@ -192,17 +212,36 @@ public final class WidgetRuntime {
         var next = new WidgetRegistry();
         next.reconcile(nextLayers.resolve());
 
+        return new PreparedActivation(
+            next,
+            nextLayers,
+            nextPages,
+            layout.nativeControls()
+        );
+    }
+
+    public static void commit(PreparedActivation prepared) {
+        java.util.Objects.requireNonNull(prepared);
+
         registry.clearClaims();
 
         layers.exitActions().forEach(actions::execute);
 
-        registry = next;
-        layers = nextLayers;
-        pages = nextPages;
-        nativeControls = layout.nativeControls();
+        registry = prepared.registry;
+        layers = prepared.layers;
+        pages = prepared.pages;
+        nativeControls = prepared.nativeControls;
 
         layers.transitionActions(
             Set.of(), layers.activeLayers()
         ).forEach(actions::execute);
     }
+
+    public static void activate(
+        ProfileDefinition profile,
+        String layoutId
+    ) {
+        commit(prepare(profile, layoutId));
+    }
+
 }

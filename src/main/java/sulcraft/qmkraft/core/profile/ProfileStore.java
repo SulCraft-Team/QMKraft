@@ -141,7 +141,23 @@ public final class ProfileStore {
             throw new IOException("Missing profile.json");
         }
 
-        return new String(bytes, StandardCharsets.UTF_8);
+        String json = new String(
+            bytes, StandardCharsets.UTF_8
+        );
+
+        if (entry.source().kind()
+                != InputPackSource.Kind.LEGACY_JSON) {
+
+            var document = GSON.fromJson(
+                json, com.google.gson.JsonObject.class
+            );
+
+            document.addProperty("name", entry.name());
+
+            return GSON.toJson(document) + "\n";
+        }
+
+        return json;
     }
 
     public ProfileDefinition read(Path source)

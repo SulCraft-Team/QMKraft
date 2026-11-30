@@ -1,6 +1,7 @@
 package sulcraft.qmkraft.core.profile;
 
 import java.io.IOException;
+import sulcraft.qmkraft.core.inputpack.InputPackRepository;
 import java.nio.file.Path;
 
 import sulcraft.qmkraft.core.WidgetRuntime;
@@ -21,6 +22,10 @@ public final class ProfileManager {
         this.selectionStore = selectionStore;
     }
 
+    public InputPackRepository repository() {
+        return store.repository();
+    }
+
     public Path inputpackDirectory() {
         return store.directory();
     }
@@ -39,8 +44,11 @@ public final class ProfileManager {
     public void select(String id, String layout)
         throws IOException {
 
-        activate(id, layout);
+        var prepared = prepareActivation(id, layout);
+
         selectionStore.save(id, layout);
+
+        commitActivation(prepared, id, layout);
     }
 
     public String activeId() {
@@ -51,8 +59,9 @@ public final class ProfileManager {
         return activeLayout;
     }
 
-    public void activate(String id, String layout)
-        throws IOException {
+    private WidgetRuntime.PreparedActivation prepareActivation(
+        String id, String layout
+    ) throws IOException {
 
         if (WidgetRuntime.registry().hasClaims()) {
             throw new IllegalStateException(
@@ -60,12 +69,29 @@ public final class ProfileManager {
             );
         }
 
-        var profile = store.load(id);
+        return WidgetRuntime.prepare(
+            store.load(id), layout
+        );
+    }
 
-        WidgetRuntime.activate(profile, layout);
+    private void commitActivation(
+        WidgetRuntime.PreparedActivation prepared,
+        String id,
+        String layout
+    ) {
+        WidgetRuntime.commit(prepared);
 
         activeId = id;
         activeLayout = layout;
+    }
+
+    public void activate(String id, String layout)
+        throws IOException {
+
+        commitActivation(
+            prepareActivation(id, layout),
+            id, layout
+        );
     }
 
     public java.util.List<ProfileStore.ProfileEntry>
@@ -185,8 +211,12 @@ public final class ProfileManager {
 
         var profile = validateDraft(json);
 
+        var prepared = WidgetRuntime.prepare(
+            profile, activeLayout
+        );
+
         store.save(profile, true);
-        WidgetRuntime.activate(profile, activeLayout);
+        WidgetRuntime.commit(prepared);
     }
 
     public void reload() throws IOException {

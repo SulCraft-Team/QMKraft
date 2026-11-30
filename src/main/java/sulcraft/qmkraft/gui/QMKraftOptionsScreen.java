@@ -27,7 +27,10 @@ public final class QMKraftOptionsScreen extends Screen {
         int y = Math.max(34, height / 2 - 60);
 
         addButton("Input Packs", x, y, w,
-            () -> openPlaceholder("Input Packs"));
+            () -> minecraft.gui.setScreen(
+                new sulcraft.qmkraft.gui.inputpack
+                    .InputPackSelectorScreen(this, manager)
+            ));
 
         addButton("Layout Editor", x, y + 24, w,
             () -> openPlaceholder("Layout Editor"));

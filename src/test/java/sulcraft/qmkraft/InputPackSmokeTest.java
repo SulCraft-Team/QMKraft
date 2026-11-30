@@ -209,6 +209,93 @@ public final class InputPackSmokeTest {
         check(rejected, "Conflicting pack activation rejected");
 
         System.out.println();
+        var selectionDir = Files.createTempDirectory(
+            "qmkraft-selection-test-"
+        );
+
+        var selectionStore = new SelectionStore(selectionDir);
+
+        var manager = new ProfileManager(
+            store, selectionStore
+        );
+
+        manager.select(legacyId, "gameplay");
+
+        check(
+            manager.activeId().equals(legacyId)
+                && selectionStore.load().id().equals(legacyId),
+            "Selection persisted and activated"
+        );
+
+        var originalRegistry =
+            sulcraft.qmkraft.core.WidgetRuntime.registry();
+
+        rejected = false;
+
+        try {
+            manager.select(folderId, "nonexistent");
+        } catch (IllegalArgumentException e) {
+            rejected = true;
+        }
+
+        check(
+            rejected
+                && manager.activeId().equals(legacyId)
+                && selectionStore.load().id().equals(legacyId)
+                && sulcraft.qmkraft.core.WidgetRuntime.registry()
+                    == originalRegistry,
+            "Invalid layout leaves selection and runtime untouched"
+        );
+
+        Path blocked = selectionDir.resolve("blocked");
+
+        Files.writeString(blocked, "Not a directory");
+
+        var blockedManager = new ProfileManager(
+            store, new SelectionStore(blocked)
+        );
+
+        blockedManager.activate(legacyId, "gameplay");
+
+        var beforeFailure =
+            sulcraft.qmkraft.core.WidgetRuntime.registry();
+
+        rejected = false;
+
+        try {
+            blockedManager.select(folderId, "gameplay");
+        } catch (java.io.IOException e) {
+            rejected = true;
+        }
+
+        check(
+            rejected
+                && blockedManager.activeId().equals(legacyId)
+                && sulcraft.qmkraft.core.WidgetRuntime.registry()
+                    == beforeFailure,
+            "Disk write failure leaves runtime untouched"
+        );
+
+        manager.select(folderId, "gameplay");
+
+        var restored = new ProfileManager(
+            store, new SelectionStore(selectionDir)
+        );
+
+        restored.restoreSelection();
+
+        check(
+            restored.activeId().equals(folderId)
+                && restored.activeLayout().equals("gameplay"),
+            "Saved selection restored by new manager"
+        );
+
+        check(
+            store.parseJson(store.readJson(createdId))
+                .name().equals("Renamed Pack"),
+            "Raw editor respects renamed metadata"
+        );
+
         System.out.println("ALL REPOSITORY TESTS PASSED");
         System.out.println("Test directory: " + directory);
     }
