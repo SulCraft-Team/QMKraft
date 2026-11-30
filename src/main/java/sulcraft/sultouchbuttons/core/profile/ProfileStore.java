@@ -1,0 +1,164 @@
+package sulcraft.sultouchbuttons.core.profile;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.Strictness;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+
+public final class ProfileStore {
+    private static final long MAX_BYTES = 2 * 1024 * 1024;
+
+    private static final Gson GSON = new GsonBuilder()
+        .setPrettyPrinting()
+        .disableHtmlEscaping()
+        .setStrictness(Strictness.STRICT)
+        .create();
+
+    private final Path profiles;
+
+    public ProfileStore(Path root) {
+        this.profiles = root.resolve("profiles");
+    }
+
+    private Path pathFor(String id) {
+        if (!ProfileValidator.validId(id)) {
+            throw new IllegalArgumentException(
+                "Invalid profile ID: " + id
+            );
+        }
+
+        return profiles.resolve(id + ".json");
+    }
+
+    public ProfileDefinition read(Path source)
+        throws IOException {
+
+        if (Files.size(source) > MAX_BYTES) {
+            throw new IOException("Profile exceeds size limit");
+        }
+
+        try (var reader = Files.newBufferedReader(
+            source, StandardCharsets.UTF_8
+        )) {
+            var profile = GSON.fromJson(
+                reader, ProfileDefinition.class
+            );
+
+            ProfileValidator.validate(profile);
+            return profile;
+        } catch (RuntimeException e) {
+            throw new IOException(
+                "Invalid profile: " + source, e
+            );
+        }
+    }
+
+    public ProfileDefinition load(String id)
+        throws IOException {
+
+        var profile = read(pathFor(id));
+
+        if (!id.equals(profile.id())) {
+            throw new IOException(
+                "Profile ID does not match filename"
+            );
+        }
+
+        return profile;
+    }
+
+    public ProfileDefinition loadOrCreateDefault()
+        throws IOException {
+
+        Files.createDirectories(profiles);
+
+        if (Files.notExists(pathFor("default"))) {
+            save(DefaultProfile.create(), false);
+        }
+
+        return load("default");
+    }
+
+    public void save(
+        ProfileDefinition profile,
+        boolean replace
+    ) throws IOException {
+
+        write(profile, pathFor(profile.id()), replace);
+    }
+
+    public void exportProfile(
+        String id,
+        Path destination
+    ) throws IOException {
+
+        write(load(id), destination, false);
+    }
+
+    public ProfileDefinition importProfile(
+        Path source,
+        String newId
+    ) throws IOException {
+
+        var original = read(source);
+
+        var imported = new ProfileDefinition(
+            original.schemaVersion(),
+            newId,
+            original.name(),
+            original.layouts()
+        );
+
+        save(imported, false);
+        return imported;
+    }
+
+    private void write(
+        ProfileDefinition profile,
+        Path destination,
+        boolean replace
+    ) throws IOException {
+
+        ProfileValidator.validate(profile);
+
+        destination = destination.toAbsolutePath();
+        var parent = destination.getParent();
+
+        Files.createDirectories(parent);
+
+        var temp = Files.createTempFile(
+            parent, ".sultouch-", ".tmp"
+        );
+
+        try {
+            Files.writeString(
+                temp,
+                GSON.toJson(profile) + "\n",
+                StandardCharsets.UTF_8
+            );
+
+            if (Files.size(temp) > MAX_BYTES) {
+                throw new IOException(
+                    "Profile exceeds size limit"
+                );
+            }
+
+            if (replace) {
+                Files.move(
+                    temp,
+                    destination,
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING
+                );
+            } else {
+                // Publish without overwriting an existing file.
+                Files.createLink(destination, temp);
+            }
+        } finally {
+            Files.deleteIfExists(temp);
+        }
+    }
+}

@@ -1,10 +1,47 @@
 package sulcraft.sultouchbuttons;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
+
+import sulcraft.sultouchbuttons.core.WidgetRuntime;
+import sulcraft.sultouchbuttons.core.profile.DefaultProfile;
+import sulcraft.sultouchbuttons.core.profile.ProfileStore;
 
 public final class SulTouchButtons implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        System.out.println("[SulTouchButtons] Initialized");
+        var configDir = FabricLoader.getInstance()
+            .getConfigDir()
+            .resolve("sultouchbuttons");
+
+        var store = new ProfileStore(configDir);
+
+        try {
+            var profile = store.loadOrCreateDefault();
+
+            WidgetRuntime.activate(profile, "gameplay");
+
+            System.out.println(
+                "[SulTouchButtons] Loaded profile: "
+                + profile.name()
+            );
+        } catch (Exception e) {
+            System.err.println(
+                "[SulTouchButtons] Profile loading failed: "
+                + e.getMessage()
+            );
+
+            e.printStackTrace();
+
+            WidgetRuntime.activate(
+                DefaultProfile.create(),
+                "gameplay"
+            );
+
+            System.err.println(
+                "[SulTouchButtons] Using in-memory defaults. "
+                + "Existing profile has not been overwritten."
+            );
+        }
     }
 }

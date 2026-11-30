@@ -1,0 +1,152 @@
+package sulcraft.sultouchbuttons.core.profile;
+
+import java.util.HashSet;
+
+public final class ProfileValidator {
+    private ProfileValidator() {}
+
+    private static void require(
+        boolean condition, String message
+    ) {
+        if (!condition) {
+            throw new IllegalArgumentException(message);
+        }
+    }
+
+    public static boolean validId(String id) {
+        return id != null
+            && id.matches("[a-z0-9][a-z0-9_-]{0,63}");
+    }
+
+    private static boolean normalized(float value) {
+        return Float.isFinite(value)
+            && value >= 0
+            && value <= 1;
+    }
+
+    public static void validate(ProfileDefinition profile) {
+        require(profile != null, "Missing profile");
+
+        require(
+            profile.schemaVersion() == 1,
+            "Unsupported profile schema version"
+        );
+
+        require(validId(profile.id()), "Invalid profile ID");
+
+        require(
+            profile.name() != null
+                && !profile.name().isBlank()
+                && profile.name().length() <= 128,
+            "Invalid profile name"
+        );
+
+        require(
+            profile.layouts() != null
+                && profile.layouts().containsKey("gameplay"),
+            "Missing gameplay layout"
+        );
+
+        require(
+            profile.layouts().size() <= 128,
+            "Too many layouts"
+        );
+
+        for (var entry : profile.layouts().entrySet()) {
+            require(
+                validId(entry.getKey()),
+                "Invalid layout ID"
+            );
+
+            var layout = entry.getValue();
+
+            require(
+                layout != null && layout.widgets() != null,
+                "Missing widget list"
+            );
+
+            require(
+                layout.widgets().size() <= 256,
+                "Too many widgets"
+            );
+
+            var ids = new HashSet<String>();
+
+            for (var widget : layout.widgets()) {
+                require(widget != null, "Null widget");
+
+                require(
+                    validId(widget.id()),
+                    "Invalid widget ID"
+                );
+
+                require(
+                    ids.add(widget.id()),
+                    "Duplicate widget: " + widget.id()
+                );
+
+                require(
+                    "button".equals(widget.type()),
+                    "Unsupported widget type: " + widget.type()
+                );
+
+                var position = widget.position();
+                var appearance = widget.appearance();
+                var action = widget.action();
+
+                require(position != null, "Missing position");
+                require(appearance != null, "Missing appearance");
+                require(action != null, "Missing action");
+
+                require(
+                    "top_left".equals(position.anchor()),
+                    "Unsupported anchor"
+                );
+
+                require(
+                    normalized(position.x())
+                        && normalized(position.y()),
+                    "Invalid position"
+                );
+
+                require(
+                    normalized(appearance.width())
+                        && appearance.width() > 0
+                        && normalized(appearance.height())
+                        && appearance.height() > 0,
+                    "Invalid widget dimensions"
+                );
+
+                require(
+                    appearance.label() != null
+                        && appearance.label().length() <= 128,
+                    "Invalid widget label"
+                );
+
+                require(
+                    "rectangle".equals(appearance.shape()),
+                    "Unsupported shape"
+                );
+
+                require(
+                    "binding".equals(action.type()),
+                    "Unsupported action type"
+                );
+
+                require(
+                    "tap".equals(action.mode()),
+                    "Unsupported activation mode"
+                );
+
+                require(
+                    action.id() != null
+                        && action.id().length() <= 256
+                        && action.id().matches(
+                            "[a-z0-9_.-]+:[a-z0-9/._-]+"
+                        ),
+                    "Invalid binding identifier"
+                );
+            }
+        }
+    }
+}

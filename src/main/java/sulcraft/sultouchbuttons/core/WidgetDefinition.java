@@ -6,21 +6,18 @@ public record WidgetDefinition(
     String action,
     float x,
     float y,
-    float size
+    float width,
+    float height
 ) {
     public WidgetGeometry resolve(
         int screenWidth,
         int screenHeight
     ) {
-        int side = Math.max(
-            12, Math.round(size * screenHeight)
-        );
-
         return new WidgetGeometry(
             Math.round(x * screenWidth),
             Math.round(y * screenHeight),
-            side,
-            side
+            Math.max(12, Math.round(width * screenHeight)),
+            Math.max(12, Math.round(height * screenHeight))
         );
     }
 }

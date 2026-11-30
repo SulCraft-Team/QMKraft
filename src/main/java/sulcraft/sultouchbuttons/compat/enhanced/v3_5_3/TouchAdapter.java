@@ -12,23 +12,6 @@ import java.util.HashSet;
 import java.util.List;
 
 public final class TouchAdapter {
-    private static final WidgetRegistry REGISTRY =
-        new WidgetRegistry();
-
-    static {
-        REGISTRY.register(new WidgetDefinition(
-            "prototype", "Ω",
-            "controlify:change_perspective",
-            0.045f, 0.08f, 0.09f
-        ));
-
-        REGISTRY.register(new WidgetDefinition(
-            "prototype_second", "Ψ",
-            "controlify:change_perspective",
-            0.045f, 0.19f, 0.09f
-        ));
-    }
-
     private static FingerIdentity identity(TouchInput.Finger f) {
         return new FingerIdentity(f.touchId(), f.fingerId());
     }
@@ -38,7 +21,7 @@ public final class TouchAdapter {
 
         var finger = identity(f);
 
-        if (REGISTRY.owns(finger)) return true;
+        if (WidgetRuntime.registry().owns(finger)) return true;
 
         var window = Minecraft.getInstance().getWindow();
         int w = window.getGuiScaledWidth();
@@ -47,7 +30,7 @@ public final class TouchAdapter {
         float px = f.x() * w;
         float py = f.y() * h;
 
-        var widgets = REGISTRY.widgets();
+        var widgets = WidgetRuntime.registry().widgets();
 
         // Last rendered widget gets first hit-test priority.
         for (int i = widgets.size() - 1; i >= 0; i--) {
@@ -56,7 +39,7 @@ public final class TouchAdapter {
             if (!widget.resolve(w, h).contains(px, py))
                 continue;
 
-            if (REGISTRY.isPressed(widget.id()))
+            if (WidgetRuntime.registry().isPressed(widget.id()))
                 continue;
 
             var controller = TouchPadAccessor.sulbuttons$entity();
@@ -71,7 +54,7 @@ public final class TouchAdapter {
 
             if (binding == null) continue;
 
-            if (REGISTRY.claim(finger, widget.id())) {
+            if (WidgetRuntime.registry().claim(finger, widget.id())) {
                 binding.fakePress();
                 return true;
             }
@@ -81,7 +64,7 @@ public final class TouchAdapter {
     }
 
     public static boolean owns(long touchId, long fingerId) {
-        return REGISTRY.owns(
+        return WidgetRuntime.registry().owns(
             new FingerIdentity(touchId, fingerId)
         );
     }
@@ -93,11 +76,11 @@ public final class TouchAdapter {
             down.add(identity(finger));
         }
 
-        REGISTRY.retainFingers(down);
+        WidgetRuntime.registry().retainFingers(down);
     }
 
     public static void clear() {
-        REGISTRY.clearClaims();
+        WidgetRuntime.registry().clearClaims();
     }
 
     public static void render(GuiGraphicsExtractor graphics) {
@@ -108,7 +91,7 @@ public final class TouchAdapter {
         int w = window.getGuiScaledWidth();
         int h = window.getGuiScaledHeight();
 
-        for (var widget : REGISTRY.widgets()) {
+        for (var widget : WidgetRuntime.registry().widgets()) {
             var bounds = widget.resolve(w, h);
 
             int x = bounds.x();
@@ -125,7 +108,7 @@ public final class TouchAdapter {
                 x + 1, y + 1,
                 x + bounds.width() - 1,
                 y + bounds.height() - 1,
-                REGISTRY.isPressed(widget.id())
+                WidgetRuntime.registry().isPressed(widget.id())
                     ? 0xC0808080 : 0xA0202020
             );
 
