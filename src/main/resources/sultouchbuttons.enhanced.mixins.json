@@ -5,7 +5,10 @@
   "client": [
     "TouchPadAccessor",
     "FingerKeyAccessor",
-    "TouchButtonsMixin"
+    "TouchButtonsMixin",
+    "NativeButtonAccessor",
+    "NativeViewAccessor",
+    "NativeGeometryMixin"
   ],
   "injectors": {
     "defaultRequire": 1
