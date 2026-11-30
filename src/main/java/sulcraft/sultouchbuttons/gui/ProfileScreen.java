@@ -41,12 +41,32 @@ public final class ProfileScreen extends Screen {
 
         addRenderableWidget(
             Button.builder(
+                Component.literal("Edit JSON"),
+                button -> openJsonEditor()
+            )
+            .bounds(x, y + 24, buttonWidth, 20)
+            .build()
+        );
+
+        addRenderableWidget(
+            Button.builder(
                 Component.literal("Done"),
                 button -> onClose()
             )
             .bounds(x, height - 32, buttonWidth, 20)
             .build()
         );
+    }
+
+    private void openJsonEditor() {
+        try {
+            minecraft.gui.setScreen(
+                new JsonEditorScreen(this, manager)
+            );
+        } catch (Exception e) {
+            status = "Cannot open editor: " + e.getMessage();
+            statusColor = 0xFFFF8080;
+        }
     }
 
     private void reloadProfile() {
@@ -97,7 +117,7 @@ public final class ProfileScreen extends Screen {
                 font,
                 Component.literal(status),
                 12,
-                height / 2 + 20,
+                height / 2 + 40,
                 width - 24,
                 statusColor
             );

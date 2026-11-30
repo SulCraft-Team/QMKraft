@@ -40,6 +40,53 @@ public final class ProfileManager {
         activeLayout = layout;
     }
 
+    public String readActiveJson() throws IOException {
+        return store.readJson(activeId);
+    }
+
+    private ProfileDefinition validateDraft(String json)
+        throws IOException {
+
+        var profile = store.parseJson(json);
+
+        if (!activeId.equals(profile.id())) {
+            throw new IOException(
+                "Profile ID cannot be changed in the editor"
+            );
+        }
+
+        if (!profile.layouts().containsKey(activeLayout)) {
+            throw new IOException(
+                "Active layout is missing: " + activeLayout
+            );
+        }
+
+        return profile;
+    }
+
+    public void validateJson(String json) throws IOException {
+        validateDraft(json);
+    }
+
+    public String formatJson(String json) throws IOException {
+        return store.formatJson(validateDraft(json));
+    }
+
+    public void saveAndApplyJson(String json)
+        throws IOException {
+
+        if (WidgetRuntime.registry().hasClaims()) {
+            throw new IllegalStateException(
+                "Release active touchscreen buttons first."
+            );
+        }
+
+        var profile = validateDraft(json);
+
+        store.save(profile, true);
+        WidgetRuntime.activate(profile, activeLayout);
+    }
+
     public void reload() throws IOException {
         activate(activeId, activeLayout);
     }

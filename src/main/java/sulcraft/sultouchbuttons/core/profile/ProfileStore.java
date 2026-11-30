@@ -33,6 +33,42 @@ public final class ProfileStore {
         return profiles.resolve(id + ".json");
     }
 
+    public ProfileDefinition parseJson(String json)
+        throws IOException {
+
+        if (json.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) {
+            throw new IOException("Profile exceeds size limit");
+        }
+
+        try {
+            var profile = GSON.fromJson(
+                json, ProfileDefinition.class
+            );
+
+            ProfileValidator.validate(profile);
+            return profile;
+        } catch (RuntimeException e) {
+            throw new IOException(
+                "Invalid profile: " + e.getMessage(), e
+            );
+        }
+    }
+
+    public String formatJson(ProfileDefinition profile) {
+        ProfileValidator.validate(profile);
+        return GSON.toJson(profile) + "\n";
+    }
+
+    public String readJson(String id) throws IOException {
+        var path = pathFor(id);
+
+        if (Files.size(path) > MAX_BYTES) {
+            throw new IOException("Profile exceeds size limit");
+        }
+
+        return Files.readString(path, StandardCharsets.UTF_8);
+    }
+
     public ProfileDefinition read(Path source)
         throws IOException {
 
