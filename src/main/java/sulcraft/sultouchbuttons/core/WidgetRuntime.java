@@ -44,6 +44,7 @@ public final class WidgetRuntime {
                 widget.id(),
                 widget.appearance().label(),
                 widget.action().id(),
+                widget.action().mode(),
                 widget.position().x(),
                 widget.position().y(),
                 widget.appearance().width(),

@@ -4,6 +4,7 @@ public record WidgetDefinition(
     String id,
     String label,
     String action,
+    String mode,
     float x,
     float y,
     float width,

@@ -8,7 +8,10 @@
     "TouchButtonsMixin",
     "NativeButtonAccessor",
     "NativeViewAccessor",
-    "NativeGeometryMixin"
+    "NativeGeometryMixin",
+    "BindingStateMixin",
+    "ControllerCleanupMixin",
+    "KeyEmulationMixin"
   ],
   "injectors": {
     "defaultRequire": 1

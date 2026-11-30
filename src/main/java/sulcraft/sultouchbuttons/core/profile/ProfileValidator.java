@@ -177,7 +177,9 @@ public final class ProfileValidator {
                 );
 
                 require(
-                    "tap".equals(action.mode()),
+                    "tap".equals(action.mode())
+                        || "hold".equals(action.mode())
+                        || "toggle".equals(action.mode()),
                     "Unsupported activation mode"
                 );
 

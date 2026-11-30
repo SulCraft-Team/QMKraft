@@ -55,7 +55,9 @@ public final class TouchAdapter {
             if (binding == null) continue;
 
             if (WidgetRuntime.registry().claim(finger, widget.id())) {
-                binding.fakePress();
+                if ("tap".equals(widget.mode())) {
+                    binding.fakePress();
+                }
                 return true;
             }
         }
@@ -80,6 +82,7 @@ public final class TouchAdapter {
     }
 
     public static void clear() {
+        CustomKeyCleanup.releaseAll();
         WidgetRuntime.registry().clearClaims();
     }
 
@@ -108,7 +111,7 @@ public final class TouchAdapter {
                 x + 1, y + 1,
                 x + bounds.width() - 1,
                 y + bounds.height() - 1,
-                WidgetRuntime.registry().isPressed(widget.id())
+                WidgetRuntime.registry().isActive(widget.id())
                     ? 0xC0808080 : 0xA0202020
             );
 
