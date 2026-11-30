@@ -9,8 +9,22 @@ public record WidgetDefinition(
     float y,
     float width,
     float height,
-    float opacity
+    float opacity,
+    String actionType
 ) {
+    public WidgetDefinition(
+        String id, String label, String action,
+        String mode, float x, float y,
+        float width, float height, float opacity
+    ) {
+        this(id, label, action, mode,
+             x, y, width, height, opacity, "binding");
+    }
+
+    public boolean isLayerAction() {
+        return "layer".equals(actionType);
+    }
+
     public WidgetDefinition(
         String id, String label, String action,
         String mode, float x, float y,

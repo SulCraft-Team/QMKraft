@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "sultouchbuttons",
   "version": "${version}",
-  "name": "SulTouchButtons",
-  "description": "Customizable touchscreen controls for Controlify Enhanced.",
+  "name": "QMKraft",
+  "description": "Customizable touchscreen controls for Controlify Enhanced, with QMK-inspired layers and contextual input.",
   "authors": [
     "SulCraft Team"
   ],

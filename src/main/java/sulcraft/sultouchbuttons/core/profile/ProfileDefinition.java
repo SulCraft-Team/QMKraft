@@ -11,16 +11,44 @@ public record ProfileDefinition(
 ) {
     public record Layout(
         List<Widget> widgets,
-        Map<String, NativeControl> nativeControls
+        Map<String, NativeControl> nativeControls,
+        Map<String, Layer> layers
     ) {
         public Layout {
             nativeControls = nativeControls == null
                 ? Map.of()
                 : Map.copyOf(nativeControls);
+
+            layers = layers == null
+                ? Map.of()
+                : Map.copyOf(layers);
         }
 
         public Layout(List<Widget> widgets) {
-            this(widgets, Map.of());
+            this(widgets, Map.of(), Map.of());
+        }
+
+        public Layout(
+            List<Widget> widgets,
+            Map<String, NativeControl> nativeControls
+        ) {
+            this(widgets, nativeControls, Map.of());
+        }
+    }
+
+    public record Layer(
+        int priority,
+        List<String> hide,
+        List<Widget> widgets
+    ) {
+        public Layer {
+            hide = hide == null
+                ? List.of()
+                : List.copyOf(hide);
+
+            widgets = widgets == null
+                ? List.of()
+                : List.copyOf(widgets);
         }
     }
 

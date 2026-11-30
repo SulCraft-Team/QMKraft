@@ -113,69 +113,121 @@ public final class ProfileValidator {
                 }
             }
 
-            var ids = new HashSet<String>();
+            require(
+                layout.layers().size() <= 64,
+                "Too many layers"
+            );
 
-            for (var widget : layout.widgets()) {
-                require(widget != null, "Null widget");
+            validateWidgets(
+                layout.widgets(), layout.layers()
+            );
+
+            for (var layerEntry : layout.layers().entrySet()) {
+                require(
+                    validId(layerEntry.getKey()),
+                    "Invalid layer ID"
+                );
+
+                var layer = layerEntry.getValue();
+
+                require(layer != null, "Missing layer");
 
                 require(
-                    validId(widget.id()),
-                    "Invalid widget ID"
+                    layer.hide().size() <= 256,
+                    "Too many hidden widgets"
+                );
+
+                for (String id : layer.hide()) {
+                    require(validId(id), "Invalid hidden widget ID");
+                }
+
+                validateWidgets(
+                    layer.widgets(), layout.layers()
+                );
+            }
+        }
+    }
+
+    private static void validateWidgets(
+        java.util.List<ProfileDefinition.Widget> widgets,
+        java.util.Map<String, ProfileDefinition.Layer> layers
+    ) {
+        require(widgets.size() <= 256, "Too many widgets");
+
+        var ids = new HashSet<String>();
+
+        for (var widget : widgets) {
+            require(widget != null, "Null widget");
+
+            require(
+                validId(widget.id()),
+                "Invalid widget ID"
+            );
+
+            require(
+                ids.add(widget.id()),
+                "Duplicate widget: " + widget.id()
+            );
+
+            require(
+                "button".equals(widget.type()),
+                "Unsupported widget type: " + widget.type()
+            );
+
+            var position = widget.position();
+            var appearance = widget.appearance();
+            var action = widget.action();
+
+            require(position != null, "Missing position");
+            require(appearance != null, "Missing appearance");
+            require(action != null, "Missing action");
+
+            require(
+                "top_left".equals(position.anchor()),
+                "Unsupported anchor"
+            );
+
+            require(
+                normalized(position.x())
+                    && normalized(position.y()),
+                "Invalid position"
+            );
+
+            require(
+                normalized(appearance.width())
+                    && appearance.width() > 0
+                    && normalized(appearance.height())
+                    && appearance.height() > 0,
+                "Invalid widget dimensions"
+            );
+
+            require(
+                appearance.label() != null
+                    && appearance.label().length() <= 128,
+                "Invalid widget label"
+            );
+
+            require(
+                normalized(appearance.effectiveOpacity()),
+                "Invalid widget opacity"
+            );
+
+            require(
+                "rectangle".equals(appearance.shape()),
+                "Unsupported shape"
+            );
+
+            if ("layer".equals(action.type())) {
+                require(
+                    layers.containsKey(action.id()),
+                    "Unknown layer: " + action.id()
                 );
 
                 require(
-                    ids.add(widget.id()),
-                    "Duplicate widget: " + widget.id()
+                    "toggle".equals(action.mode()),
+                    "Unsupported layer activation mode"
                 );
-
-                require(
-                    "button".equals(widget.type()),
-                    "Unsupported widget type: " + widget.type()
-                );
-
-                var position = widget.position();
-                var appearance = widget.appearance();
-                var action = widget.action();
-
-                require(position != null, "Missing position");
-                require(appearance != null, "Missing appearance");
-                require(action != null, "Missing action");
-
-                require(
-                    "top_left".equals(position.anchor()),
-                    "Unsupported anchor"
-                );
-
-                require(
-                    normalized(position.x())
-                        && normalized(position.y()),
-                    "Invalid position"
-                );
-
-                require(
-                    normalized(appearance.width())
-                        && appearance.width() > 0
-                        && normalized(appearance.height())
-                        && appearance.height() > 0,
-                    "Invalid widget dimensions"
-                );
-
-                require(
-                    appearance.label() != null
-                        && appearance.label().length() <= 128,
-                    "Invalid widget label"
-                );
-
-                require(
-                    normalized(appearance.effectiveOpacity()),
-                    "Invalid widget opacity"
-                );
-
-                require(
-                    "rectangle".equals(appearance.shape()),
-                    "Unsupported shape"
-                );
-
+            } else {
                 require(
                     "binding".equals(action.type()),
                     "Unsupported action type"

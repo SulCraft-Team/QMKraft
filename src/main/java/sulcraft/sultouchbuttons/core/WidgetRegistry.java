@@ -9,6 +9,9 @@ public final class WidgetRegistry {
     private final Map<FingerIdentity, String> claims =
         new HashMap<>();
 
+    private final Set<FingerIdentity> consumed =
+        new HashSet<>();
+
     private final Set<String> toggled = new HashSet<>();
     private final Set<String> pendingHolds = new HashSet<>();
 
@@ -22,7 +25,8 @@ public final class WidgetRegistry {
         boolean active = false;
 
         for (var widget : widgets.values()) {
-            if (!widget.action().equals(bindingId))
+            if (widget.isLayerAction()
+                    || !widget.action().equals(bindingId))
                 continue;
 
             if ("hold".equals(widget.mode())) {
@@ -36,6 +40,42 @@ public final class WidgetRegistry {
         }
 
         return active;
+    }
+
+    public void reconcile(List<WidgetDefinition> definitions) {
+        var next = new LinkedHashMap<String, WidgetDefinition>();
+
+        for (var widget : definitions) {
+            if (next.putIfAbsent(widget.id(), widget) != null) {
+                throw new IllegalArgumentException(
+                    "Duplicate widget: " + widget.id()
+                );
+            }
+        }
+
+        var changed = new HashSet<String>();
+
+        for (var entry : widgets.entrySet()) {
+            if (!Objects.equals(
+                    entry.getValue(),
+                    next.get(entry.getKey()))) {
+                changed.add(entry.getKey());
+            }
+        }
+
+        claims.entrySet().removeIf(entry -> {
+            if (!changed.contains(entry.getValue()))
+                return false;
+
+            consumed.add(entry.getKey());
+            return true;
+        });
+
+        toggled.removeAll(changed);
+        pendingHolds.removeAll(changed);
+
+        widgets.clear();
+        widgets.putAll(next);
     }
 
     public void register(WidgetDefinition widget) {
@@ -64,6 +104,10 @@ public final class WidgetRegistry {
 
         var widget = widgets.get(widgetId);
 
+        if (widget.isLayerAction()) {
+            return true;
+        }
+
         switch (widget.mode()) {
             case "hold" -> pendingHolds.add(widgetId);
             case "toggle" -> {
@@ -77,7 +121,7 @@ public final class WidgetRegistry {
     }
 
     public boolean owns(FingerIdentity finger) {
-        return claims.containsKey(finger);
+        return claims.containsKey(finger) || consumed.contains(finger);
     }
 
     public boolean isPressed(String widgetId) {
@@ -86,14 +130,16 @@ public final class WidgetRegistry {
 
     public void retainFingers(Set<FingerIdentity> down) {
         claims.keySet().retainAll(down);
+        consumed.retainAll(down);
     }
 
     public boolean hasClaims() {
-        return !claims.isEmpty();
+        return !claims.isEmpty() || !consumed.isEmpty();
     }
 
     public void clearClaims() {
         claims.clear();
+        consumed.clear();
         toggled.clear();
         pendingHolds.clear();
     }
