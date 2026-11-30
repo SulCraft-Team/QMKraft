@@ -1,5 +1,8 @@
 package sulcraft.qmkraft.core.profile;
 
+import sulcraft.qmkraft.core.inputpack.InputPackRepository;
+import sulcraft.qmkraft.core.inputpack.InputPackSource;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.Strictness;
@@ -18,9 +21,17 @@ public final class ProfileStore {
         .create();
 
     private final Path profiles;
+    private final InputPackRepository repository;
 
     public ProfileStore(Path inputpacks) {
         this.profiles = inputpacks;
+        this.repository = new InputPackRepository(
+            inputpacks, this
+        );
+    }
+
+    public InputPackRepository repository() {
+        return repository;
     }
 
     public Path directory() {
@@ -121,13 +132,16 @@ public final class ProfileStore {
     }
 
     public String readJson(String id) throws IOException {
-        var path = pathFor(id);
+        var entry = repository.find(id);
+        var bytes = entry.source().read(
+            "profile.json", (int) MAX_BYTES
+        );
 
-        if (Files.size(path) > MAX_BYTES) {
-            throw new IOException("Profile exceeds size limit");
+        if (bytes == null) {
+            throw new IOException("Missing profile.json");
         }
 
-        return Files.readString(path, StandardCharsets.UTF_8);
+        return new String(bytes, StandardCharsets.UTF_8);
     }
 
     public ProfileDefinition read(Path source)
@@ -156,15 +170,7 @@ public final class ProfileStore {
     public ProfileDefinition load(String id)
         throws IOException {
 
-        var profile = read(pathFor(id));
-
-        if (!id.equals(profile.id())) {
-            throw new IOException(
-                "Profile ID does not match filename"
-            );
-        }
-
-        return profile;
+        return repository.load(id);
     }
 
     public record ProfileEntry(
@@ -180,53 +186,13 @@ public final class ProfileStore {
     public java.util.List<ProfileEntry> listProfiles()
         throws IOException {
 
-        Files.createDirectories(profiles);
-
-        var result =
-            new java.util.ArrayList<ProfileEntry>();
-
-        try (var files = Files.list(profiles)) {
-            for (var file : files.toList()) {
-                String filename =
-                    file.getFileName().toString();
-
-                if (!Files.isRegularFile(file)
-                    || !filename.endsWith(".json")) {
-                    continue;
-                }
-
-                String id = filename.substring(
-                    0, filename.length() - 5
-                );
-
-                if (!ProfileValidator.validId(id)) {
-                    continue;
-                }
-
-                try {
-                    var profile = load(id);
-
-                    result.add(new ProfileEntry(
-                        id, profile.name(), null
-                    ));
-                } catch (Exception e) {
-                    result.add(new ProfileEntry(
-                        id, id, e.getMessage()
-                    ));
-                }
-            }
-        }
-
-        result.sort(
-            java.util.Comparator
-                .comparing(
-                    ProfileEntry::name,
-                    String.CASE_INSENSITIVE_ORDER
-                )
-                .thenComparing(ProfileEntry::id)
-        );
-
-        return java.util.List.copyOf(result);
+        return repository.discover().stream()
+            .map(entry -> new ProfileEntry(
+                entry.id(),
+                entry.name(),
+                entry.error()
+            ))
+            .toList();
     }
 
     public ProfileDefinition loadOrCreateDefault()
@@ -234,7 +200,10 @@ public final class ProfileStore {
 
         Files.createDirectories(profiles);
 
-        if (Files.notExists(pathFor("default"))) {
+        boolean exists = repository.discover().stream()
+            .anyMatch(entry -> "default".equals(entry.id()));
+
+        if (!exists && Files.notExists(pathFor("default"))) {
             save(DefaultProfile.create(), false);
         }
 
@@ -246,7 +215,49 @@ public final class ProfileStore {
         boolean replace
     ) throws IOException {
 
-        write(profile, pathFor(profile.id()), replace);
+        if (!replace) {
+            boolean exists = repository.discover().stream()
+                .anyMatch(entry ->
+                    profile.id().equals(entry.id())
+                );
+
+            if (exists) {
+                throw new IOException(
+                    "Inputpack ID already exists: " + profile.id()
+                );
+            }
+
+            write(profile, pathFor(profile.id()), false);
+            return;
+        }
+
+        var entry = repository.find(profile.id());
+
+        if (!entry.source().editable()) {
+            throw new IOException(
+                "ZIP inputpacks are read-only. Duplicate first."
+            );
+        }
+
+        Path destination;
+
+        if (entry.source().kind()
+            == InputPackSource.Kind.DIRECTORY) {
+
+            if (!entry.name().equals(profile.name())) {
+                throw new IOException(
+                    "Container name must be edited in pack.json"
+                );
+            }
+
+            destination = entry.source().path()
+                .resolve("profile.json");
+
+        } else {
+            destination = entry.source().path();
+        }
+
+        write(profile, destination, true);
     }
 
     public void exportProfile(

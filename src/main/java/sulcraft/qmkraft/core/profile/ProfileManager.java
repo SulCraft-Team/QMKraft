@@ -25,6 +25,12 @@ public final class ProfileManager {
         return store.directory();
     }
 
+    public sulcraft.qmkraft.core.inputpack.InputPackRepository
+        inputpacks() {
+
+        return store.repository();
+    }
+
     public void restoreSelection() throws IOException {
         var selection = selectionStore.load();
         activate(selection.id(), selection.layout());
@@ -89,7 +95,7 @@ public final class ProfileManager {
             )
         );
 
-        store.save(profile, false);
+        store.repository().create(profile);
         return id;
     }
 
@@ -108,12 +114,21 @@ public final class ProfileManager {
             original.layouts()
         );
 
-        store.save(copy, false);
+        store.repository().duplicate(sourceId, copy);
         return id;
     }
 
     public void renameProfile(String id, String name)
         throws IOException {
+
+        var entry = store.repository().find(id);
+
+        if (entry.source().kind()
+                == sulcraft.qmkraft.core.inputpack
+                    .InputPackSource.Kind.DIRECTORY) {
+            store.repository().rename(id, name);
+            return;
+        }
 
         var original = store.load(id);
 

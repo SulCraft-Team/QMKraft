@@ -50,3 +50,19 @@ processResources {
         expand "version": project.version
     }
 }
+
+tasks.register('inputPackSmokeTest', JavaExec) {
+    group = 'verification'
+    description = 'Tests QMKraft inputpack storage formats'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'sulcraft.qmkraft.InputPackSmokeTest'
+}
+
+tasks.named('test') {
+    failOnNoDiscoveredTests = false
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('inputPackSmokeTest')
+}
