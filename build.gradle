@@ -15,6 +15,11 @@ repositories {
 }
 
 dependencies {
+
+    compileOnly files(
+        providers.gradleProperty("enhanced_jar")
+            .getOrElse("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Fabulously Optimized/minecraft/mods/Controlify-Enhanced-3.5.3-3.6+mc26.3-universal.jar")
+    )
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
 }

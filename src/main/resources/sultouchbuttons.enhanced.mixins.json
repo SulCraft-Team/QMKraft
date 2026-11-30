@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "sulcraft.sultouchbuttons.compat.enhanced.v3_5_3.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "TouchPadAccessor",
+    "FingerKeyAccessor",
+    "TouchButtonsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

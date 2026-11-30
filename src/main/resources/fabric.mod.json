@@ -4,7 +4,9 @@
   "version": "${version}",
   "name": "SulTouchButtons",
   "description": "Customizable touchscreen controls for Controlify Enhanced.",
-  "authors": ["SulCraft Team"],
+  "authors": [
+    "SulCraft Team"
+  ],
   "environment": "client",
   "entrypoints": {
     "client": [
@@ -15,6 +17,9 @@
     "fabricloader": ">=0.19.5",
     "minecraft": "26.3",
     "java": ">=25",
-    "controlify": "*"
-  }
+    "controlify": "=3.5.3-3.6+mc26.3"
+  },
+  "mixins": [
+    "sultouchbuttons.enhanced.mixins.json"
+  ]
 }
