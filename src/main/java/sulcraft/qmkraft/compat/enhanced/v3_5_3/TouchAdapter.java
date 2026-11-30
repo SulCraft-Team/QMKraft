@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import sulcraft.qmkraft.core.*;
+import sulcraft.qmkraft.compat.minecraft.v26_3.layout.WidgetLayout;
 import sulcraft.qmkraft.compat.minecraft.v26_3.audio.MinecraftWidgetAudio;
 import sulcraft.qmkraft.compat.enhanced.v3_5_3.mixin.TouchPadAccessor;
 
@@ -32,12 +33,13 @@ public final class TouchAdapter {
         float py = f.y() * h;
 
         var widgets = WidgetRuntime.registry().widgets();
+        var geometry = WidgetLayout.resolve(widgets, w, h);
 
         // Last rendered widget gets first hit-test priority.
         for (int i = widgets.size() - 1; i >= 0; i--) {
             var widget = widgets.get(i);
 
-            if (!widget.resolve(w, h).contains(px, py))
+            if (!geometry.get(widget.id()).contains(px, py))
                 continue;
 
             if (WidgetRuntime.registry().isPressed(widget.id()))
@@ -140,7 +142,10 @@ public final class TouchAdapter {
         int w = window.getGuiScaledWidth();
         int h = window.getGuiScaledHeight();
 
-        for (var widget : WidgetRuntime.registry().widgets()) {
+        var widgets = WidgetRuntime.registry().widgets();
+        var geometry = WidgetLayout.resolve(widgets, w, h);
+
+        for (var widget : widgets) {
             boolean available =
                 widget.isPageAction()
                     ? WidgetRuntime.canNavigate(widget.action())
@@ -181,7 +186,7 @@ public final class TouchAdapter {
 
             if (opacity <= 0.0f) continue;
 
-            var bounds = widget.resolve(w, h);
+            var bounds = geometry.get(widget.id());
 
             int x = bounds.x();
             int y = bounds.y();
@@ -204,8 +209,22 @@ public final class TouchAdapter {
                 )
             );
 
+            String label = visual.label();
+
+            if (widget.isProviderAction()
+                    && widget.action().startsWith("modmenu:config/")) {
+                int limit = Math.max(0, bounds.width() - 8);
+
+                if (mc.font.width(label) > limit) {
+                    label = mc.font.plainSubstrByWidth(
+                        label,
+                        Math.max(0, limit - mc.font.width("…"))
+                    ) + "…";
+                }
+            }
+
             graphics.centeredText(
-                mc.font, visual.label(),
+                mc.font, label,
                 bounds.centerX(),
                 bounds.centerY() - 4,
                 withOpacity(0xFFFFFFFF, opacity)
