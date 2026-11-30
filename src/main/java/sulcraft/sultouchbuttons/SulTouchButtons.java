@@ -10,6 +10,13 @@ import sulcraft.sultouchbuttons.core.profile.DefaultProfile;
 import sulcraft.sultouchbuttons.core.profile.ProfileStore;
 
 public final class SulTouchButtons implements ClientModInitializer {
+
+    private static ProfileManager manager;
+
+    public static ProfileManager profiles() {
+        return manager;
+    }
+
     @Override
     public void onInitializeClient() {
         var configDir = FabricLoader.getInstance()
@@ -18,7 +25,7 @@ public final class SulTouchButtons implements ClientModInitializer {
 
         var store = new ProfileStore(configDir);
 
-        var manager = new ProfileManager(store);
+        manager = new ProfileManager(store);
         ProfileCommands.register(manager);
 
 

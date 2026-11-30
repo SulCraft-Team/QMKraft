@@ -11,6 +11,9 @@
   "entrypoints": {
     "client": [
       "sulcraft.sultouchbuttons.SulTouchButtons"
+    ],
+    "modmenu": [
+      "sulcraft.sultouchbuttons.compat.modmenu.ModMenuIntegration"
     ]
   },
   "depends": {
@@ -22,5 +25,8 @@
   },
   "mixins": [
     "sultouchbuttons.enhanced.mixins.json"
-  ]
+  ],
+  "suggests": {
+    "modmenu": "*"
+  }
 }
