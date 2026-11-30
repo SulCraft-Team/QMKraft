@@ -8,12 +8,19 @@ public record WidgetDefinition(
     float y,
     float size
 ) {
-    public boolean contains(float px, float py,
-                            int width, int height) {
-        float side = size * height;
-        return px >= x * width
-            && px < x * width + side
-            && py >= y * height
-            && py < y * height + side;
+    public WidgetGeometry resolve(
+        int screenWidth,
+        int screenHeight
+    ) {
+        int side = Math.max(
+            12, Math.round(size * screenHeight)
+        );
+
+        return new WidgetGeometry(
+            Math.round(x * screenWidth),
+            Math.round(y * screenHeight),
+            side,
+            side
+        );
     }
 }
