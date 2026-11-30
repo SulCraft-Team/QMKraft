@@ -53,8 +53,20 @@ public record ProfileDefinition(
         String label,
         String shape,
         float width,
-        float height
-    ) {}
+        float height,
+        Float opacity
+    ) {
+        public Appearance(
+            String label, String shape,
+            float width, float height
+        ) {
+            this(label, shape, width, height, null);
+        }
+
+        public float effectiveOpacity() {
+            return opacity == null ? 1.0f : opacity;
+        }
+    }
 
     public record Action(
         String type,

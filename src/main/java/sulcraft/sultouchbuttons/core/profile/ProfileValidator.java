@@ -167,6 +167,11 @@ public final class ProfileValidator {
                 );
 
                 require(
+                    normalized(appearance.effectiveOpacity()),
+                    "Invalid widget opacity"
+                );
+
+                require(
                     "rectangle".equals(appearance.shape()),
                     "Unsupported shape"
                 );

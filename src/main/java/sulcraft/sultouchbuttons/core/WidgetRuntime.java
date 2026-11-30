@@ -48,7 +48,8 @@ public final class WidgetRuntime {
                 widget.position().x(),
                 widget.position().y(),
                 widget.appearance().width(),
-                widget.appearance().height()
+                widget.appearance().height(),
+                widget.appearance().effectiveOpacity()
             ));
         }
 

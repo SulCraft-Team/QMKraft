@@ -86,6 +86,11 @@ public final class TouchAdapter {
         WidgetRuntime.registry().clearClaims();
     }
 
+    private static int withOpacity(int argb, float opacity) {
+        int alpha = Math.round((argb >>> 24) * opacity);
+        return (argb & 0x00FFFFFF) | (alpha << 24);
+    }
+
     public static void render(GuiGraphicsExtractor graphics) {
         var mc = Minecraft.getInstance();
         if (!TouchPad.active() || mc.player == null) return;
@@ -95,6 +100,9 @@ public final class TouchAdapter {
         int h = window.getGuiScaledHeight();
 
         for (var widget : WidgetRuntime.registry().widgets()) {
+            float opacity = widget.opacity();
+            if (opacity <= 0.0f) continue;
+
             var bounds = widget.resolve(w, h);
 
             int x = bounds.x();
@@ -104,22 +112,25 @@ public final class TouchAdapter {
                 x, y,
                 x + bounds.width(),
                 y + bounds.height(),
-                0xC0AAAAAA
+                withOpacity(0xC0AAAAAA, opacity)
             );
 
             graphics.fill(
                 x + 1, y + 1,
                 x + bounds.width() - 1,
                 y + bounds.height() - 1,
-                WidgetRuntime.registry().isActive(widget.id())
-                    ? 0xC0808080 : 0xA0202020
+                withOpacity(
+                    WidgetRuntime.registry().isActive(widget.id())
+                        ? 0xC0808080 : 0xA0202020,
+                    opacity
+                )
             );
 
             graphics.centeredText(
                 mc.font, widget.label(),
                 bounds.centerX(),
                 bounds.centerY() - 4,
-                0xFFFFFFFF
+                withOpacity(0xFFFFFFFF, opacity)
             );
         }
     }

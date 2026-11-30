@@ -8,8 +8,18 @@ public record WidgetDefinition(
     float x,
     float y,
     float width,
-    float height
+    float height,
+    float opacity
 ) {
+    public WidgetDefinition(
+        String id, String label, String action,
+        String mode, float x, float y,
+        float width, float height
+    ) {
+        this(id, label, action, mode,
+             x, y, width, height, 1.0f);
+    }
+
     public WidgetGeometry resolve(
         int screenWidth,
         int screenHeight
