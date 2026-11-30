@@ -41,6 +41,10 @@ public record WidgetDefinition(
         return "binding".equals(actionType);
     }
 
+    public boolean isPageAction() {
+        return "page".equals(actionType);
+    }
+
     public boolean isLayerAction() {
         return "layer".equals(actionType);
     }

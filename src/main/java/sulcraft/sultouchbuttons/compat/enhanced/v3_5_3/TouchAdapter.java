@@ -42,6 +42,16 @@ public final class TouchAdapter {
             if (WidgetRuntime.registry().isPressed(widget.id()))
                 continue;
 
+            if (widget.isPageAction()) {
+                if (WidgetRuntime.registry()
+                        .claim(finger, widget.id())) {
+                    WidgetRuntime.navigate(widget.action());
+                    return true;
+                }
+
+                continue;
+            }
+
             if (widget.isLayerAction()) {
                 if (WidgetRuntime.registry()
                         .claim(finger, widget.id())) {
@@ -127,8 +137,11 @@ public final class TouchAdapter {
 
         for (var widget : WidgetRuntime.registry().widgets()) {
             boolean available =
-                !widget.isProviderAction()
-                || WidgetRuntime.actions().isAvailable(widget.action());
+                widget.isPageAction()
+                    ? WidgetRuntime.canNavigate(widget.action())
+                    : !widget.isProviderAction()
+                        || WidgetRuntime.actions()
+                            .isAvailable(widget.action());
 
             boolean active =
                 available && WidgetRuntime.isActive(widget);

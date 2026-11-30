@@ -32,6 +32,44 @@ public final class LayerManager {
     private final Map<String, Layer> layers =
         new LinkedHashMap<>();
     private final Set<String> active = new HashSet<>();
+    private Set<String> pageActive = Set.of();
+
+    public void setPageLayers(Set<String> ids) {
+        if (!layers.keySet().containsAll(ids)) {
+            throw new IllegalArgumentException(
+                "Unknown page layer"
+            );
+        }
+
+        pageActive = Set.copyOf(ids);
+    }
+
+    public boolean isManuallyActive(String id) {
+        return active.contains(id);
+    }
+
+    public List<String> transitionActions(
+        Set<String> before, Set<String> after
+    ) {
+        var order = Comparator.comparingInt(Layer::priority)
+            .thenComparing(Layer::id);
+
+        var result = new ArrayList<String>();
+
+        layers.values().stream()
+            .filter(l -> before.contains(l.id())
+                && !after.contains(l.id()))
+            .sorted(order.reversed())
+            .forEach(l -> result.addAll(l.onExit()));
+
+        layers.values().stream()
+            .filter(l -> after.contains(l.id())
+                && !before.contains(l.id()))
+            .sorted(order)
+            .forEach(l -> result.addAll(l.onEnter()));
+
+        return List.copyOf(result);
+    }
 
     public LayerManager(List<WidgetDefinition> base) {
         this.base = List.copyOf(base);
@@ -46,7 +84,7 @@ public final class LayerManager {
     }
 
     public boolean isActive(String id) {
-        return active.contains(id);
+        return active.contains(id) || pageActive.contains(id);
     }
 
     public void setActive(String id, boolean enabled) {
@@ -81,7 +119,7 @@ public final class LayerManager {
 
     public List<String> exitActions() {
         return layers.values().stream()
-            .filter(layer -> active.contains(layer.id()))
+            .filter(layer -> isActive(layer.id()))
             .sorted(
                 Comparator.comparingInt(Layer::priority)
                     .thenComparing(Layer::id)
@@ -92,15 +130,18 @@ public final class LayerManager {
     }
 
     public void toggle(String id) {
-        setActive(id, !isActive(id));
+        setActive(id, !isManuallyActive(id));
     }
 
     public Set<String> activeLayers() {
-        return Set.copyOf(active);
+        var effective = new HashSet<>(active);
+        effective.addAll(pageActive);
+        return Set.copyOf(effective);
     }
 
     public void reset() {
         active.clear();
+        pageActive = Set.of();
     }
 
     public List<WidgetDefinition> resolve() {
@@ -112,7 +153,7 @@ public final class LayerManager {
         }
 
         layers.values().stream()
-            .filter(layer -> active.contains(layer.id()))
+            .filter(layer -> isActive(layer.id()))
             .sorted(
                 Comparator.comparingInt(Layer::priority)
                     .thenComparing(Layer::id)

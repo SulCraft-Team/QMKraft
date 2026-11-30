@@ -18,6 +18,15 @@ public final class ProfileValidator {
             && id.matches("[a-z0-9][a-z0-9_-]{0,63}");
     }
 
+    private static boolean validPagePath(String path) {
+        return path != null
+            && path.length() <= 256
+            && path.matches(
+                "[a-z0-9][a-z0-9_-]{0,63}"
+                + "(/[a-z0-9][a-z0-9_-]{0,63})*"
+            );
+    }
+
     private static boolean normalized(float value) {
         return Float.isFinite(value)
             && value >= 0
@@ -118,8 +127,53 @@ public final class ProfileValidator {
                 "Too many layers"
             );
 
+            require(
+                layout.pages().size() <= 256,
+                "Too many pages"
+            );
+
+            require(
+                layout.pages().isEmpty()
+                    || layout.pages().containsKey("home"),
+                "Missing home page"
+            );
+
+            for (var page : layout.pages().entrySet()) {
+                String path = page.getKey();
+
+                require(validPagePath(path),
+                    "Invalid page path: " + path);
+
+                int slash = path.lastIndexOf('/');
+
+                if (slash >= 0) {
+                    require(
+                        layout.pages().containsKey(
+                            path.substring(0, slash)),
+                        "Missing parent page: " + path
+                    );
+                }
+
+                require(page.getValue().size() <= 64,
+                    "Too many page layers");
+
+                var unique = new HashSet<String>();
+
+                for (String id : page.getValue()) {
+                    require(
+                        validId(id)
+                            && layout.layers().containsKey(id),
+                        "Unknown page layer: " + id
+                    );
+
+                    require(unique.add(id),
+                        "Duplicate page layer: " + id);
+                }
+            }
+
             validateWidgets(
-                layout.widgets(), layout.layers()
+                layout.widgets(), layout.layers(),
+                layout.pages()
             );
 
             for (var layerEntry : layout.layers().entrySet()) {
@@ -142,7 +196,7 @@ public final class ProfileValidator {
                 }
 
                 validateWidgets(
-                    layer.widgets(), layout.layers()
+                    layer.widgets(), layout.layers(), layout.pages()
                 );
             }
         }
@@ -168,7 +222,8 @@ public final class ProfileValidator {
 
     private static void validateWidgets(
         java.util.List<ProfileDefinition.Widget> widgets,
-        java.util.Map<String, ProfileDefinition.Layer> layers
+        java.util.Map<String, ProfileDefinition.Layer> layers,
+        java.util.Map<String, java.util.List<String>> pages
     ) {
         require(widgets.size() <= 256, "Too many widgets");
 
@@ -255,7 +310,23 @@ public final class ProfileValidator {
                 "Unsupported shape"
             );
 
-            if ("layer".equals(action.type())) {
+            if ("page".equals(action.type())) {
+                require("tap".equals(action.mode()),
+                    "Page navigation requires tap mode");
+
+                String target = action.id();
+
+                require(
+                    target != null && (
+                        "@back".equals(target)
+                        || "@parent".equals(target)
+                        || "home".equals(target)
+                        || pages.containsKey(target)
+                    ),
+                    "Unknown page destination: " + target
+                );
+
+            } else if ("layer".equals(action.type())) {
                 require(
                     layers.containsKey(action.id()),
                     "Unknown layer: " + action.id()

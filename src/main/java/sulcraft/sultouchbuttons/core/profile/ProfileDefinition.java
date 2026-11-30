@@ -12,9 +12,31 @@ public record ProfileDefinition(
     public record Layout(
         List<Widget> widgets,
         Map<String, NativeControl> nativeControls,
-        Map<String, Layer> layers
+        Map<String, Layer> layers,
+        Map<String, List<String>> pages
     ) {
+        public Layout(
+            List<Widget> widgets,
+            Map<String, NativeControl> nativeControls,
+            Map<String, Layer> layers
+        ) {
+            this(widgets, nativeControls, layers, Map.of());
+        }
+
         public Layout {
+            if (pages == null) {
+                pages = Map.of();
+            } else {
+                var copy =
+                    new java.util.LinkedHashMap<String, List<String>>();
+
+                pages.forEach((id, ids) ->
+                    copy.put(id, List.copyOf(ids))
+                );
+
+                pages = Map.copyOf(copy);
+            }
+
             nativeControls = nativeControls == null
                 ? Map.of()
                 : Map.copyOf(nativeControls);

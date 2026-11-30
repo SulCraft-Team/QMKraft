@@ -15,6 +15,40 @@ public final class WidgetRuntime {
     private static LayerManager layers =
         new LayerManager(java.util.List.of());
 
+    private static
+        sulcraft.sultouchbuttons.core.page.PageManager pages =
+            new sulcraft.sultouchbuttons.core.page.PageManager(
+                Map.of()
+            );
+
+    public static String currentPage() {
+        return pages.current();
+    }
+
+    public static boolean canNavigate(String target) {
+        return pages.canNavigate(target);
+    }
+
+    public static boolean navigate(String target) {
+        var before = layers.activeLayers();
+
+        if (!pages.navigate(target)) return false;
+
+        layers.setPageLayers(pages.activeLayers());
+        reconcileTransition(before);
+
+        return true;
+    }
+
+    private static void reconcileTransition(Set<String> before) {
+        var after = layers.activeLayers();
+
+        registry.reconcile(layers.resolve());
+
+        layers.transitionActions(before, after)
+            .forEach(actions::execute);
+    }
+
     private static Map<
         String, ProfileDefinition.NativeControl
     > nativeControls = Map.of();
@@ -41,6 +75,10 @@ public final class WidgetRuntime {
     }
 
     public static boolean isActive(WidgetDefinition widget) {
+        if (widget.isPageAction()) {
+            return pages.current().equals(widget.action());
+        }
+
         if (widget.isLayerAction()) {
             return layers.isActive(widget.action());
         }
@@ -53,15 +91,10 @@ public final class WidgetRuntime {
     }
 
     public static void toggleLayer(String id) {
-        boolean entering = !layers.isActive(id);
+        var before = layers.activeLayers();
 
-        var lifecycle =
-            layers.lifecycleActions(id, entering);
-
-        layers.setActive(id, entering);
-        registry.reconcile(layers.resolve());
-
-        lifecycle.forEach(actions::execute);
+        layers.toggle(id);
+        reconcileTransition(before);
     }
 
     public static Set<String> activeLayers() {
@@ -149,6 +182,13 @@ public final class WidgetRuntime {
             ));
         }
 
+        var nextPages =
+            new sulcraft.sultouchbuttons.core.page.PageManager(
+                layout.pages()
+            );
+
+        nextLayers.setPageLayers(nextPages.activeLayers());
+
         var next = new WidgetRegistry();
         next.reconcile(nextLayers.resolve());
 
@@ -158,6 +198,11 @@ public final class WidgetRuntime {
 
         registry = next;
         layers = nextLayers;
+        pages = nextPages;
         nativeControls = layout.nativeControls();
+
+        layers.transitionActions(
+            Set.of(), layers.activeLayers()
+        ).forEach(actions::execute);
     }
 }
