@@ -13,7 +13,9 @@
     "ControllerCleanupMixin",
     "KeyEmulationMixin",
     "GuiTransitionMixin",
-    "MouseAccumulatorAccessor"
+    "MouseAccumulatorAccessor",
+    "CrosshairGestureMixin",
+    "CrosshairVisibilityMixin"
   ],
   "injectors": {
     "defaultRequire": 1
