@@ -52,6 +52,16 @@ public final class TouchAdapter {
                 continue;
             }
 
+            if (widget.isProviderAction()) {
+                if (WidgetRuntime.registry()
+                        .claim(finger, widget.id())) {
+                    WidgetRuntime.actions().execute(widget.action());
+                    return true;
+                }
+
+                continue;
+            }
+
             var controller = TouchPadAccessor.sulbuttons$entity();
             if (controller == null) return false;
 
@@ -110,12 +120,18 @@ public final class TouchAdapter {
         int h = window.getGuiScaledHeight();
 
         for (var widget : WidgetRuntime.registry().widgets()) {
+            boolean available =
+                !widget.isProviderAction()
+                || WidgetRuntime.actions().isAvailable(widget.action());
+
             boolean active =
-                WidgetRuntime.isActive(widget);
+                available && WidgetRuntime.isActive(widget);
 
             float opacity = active
                 ? 1.0f
                 : widget.opacity();
+
+            if (!available) opacity *= 0.35f;
 
             if (opacity <= 0.0f) continue;
 
@@ -136,7 +152,7 @@ public final class TouchAdapter {
                 x + bounds.width() - 1,
                 y + bounds.height() - 1,
                 withOpacity(
-                    WidgetRuntime.isActive(widget)
+                    active
                         ? 0xC0808080 : 0xA0202020,
                     opacity
                 )

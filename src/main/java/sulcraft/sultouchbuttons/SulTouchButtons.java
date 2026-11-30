@@ -27,6 +27,8 @@ public final class SulTouchButtons implements ClientModInitializer {
 
         manager = new ProfileManager(store);
         ProfileCommands.register(manager);
+        sulcraft.sultouchbuttons.compat.fabric.OptionalProviders.register();
+
 
 
         try {

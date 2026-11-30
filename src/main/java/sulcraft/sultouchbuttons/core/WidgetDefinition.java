@@ -21,6 +21,14 @@ public record WidgetDefinition(
              x, y, width, height, opacity, "binding");
     }
 
+    public boolean isProviderAction() {
+        return "provider".equals(actionType);
+    }
+
+    public boolean isBindingAction() {
+        return "binding".equals(actionType);
+    }
+
     public boolean isLayerAction() {
         return "layer".equals(actionType);
     }

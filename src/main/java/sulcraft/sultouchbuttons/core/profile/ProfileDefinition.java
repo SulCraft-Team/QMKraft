@@ -39,9 +39,22 @@ public record ProfileDefinition(
     public record Layer(
         int priority,
         List<String> hide,
-        List<Widget> widgets
+        List<Widget> widgets,
+        List<Action> onEnter,
+        List<Action> onExit
     ) {
+        public Layer(int priority, List<String> hide,
+                     List<Widget> widgets) {
+            this(priority, hide, widgets, List.of(), List.of());
+        }
+
         public Layer {
+            onEnter = onEnter == null
+                ? List.of() : List.copyOf(onEnter);
+
+            onExit = onExit == null
+                ? List.of() : List.copyOf(onExit);
+
             hide = hide == null
                 ? List.of()
                 : List.copyOf(hide);

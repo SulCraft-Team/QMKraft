@@ -25,7 +25,7 @@ public final class WidgetRegistry {
         boolean active = false;
 
         for (var widget : widgets.values()) {
-            if (widget.isLayerAction()
+            if (!widget.isBindingAction()
                     || !widget.action().equals(bindingId))
                 continue;
 
@@ -104,7 +104,7 @@ public final class WidgetRegistry {
 
         var widget = widgets.get(widgetId);
 
-        if (widget.isLayerAction()) {
+        if (!widget.isBindingAction()) {
             return true;
         }
 

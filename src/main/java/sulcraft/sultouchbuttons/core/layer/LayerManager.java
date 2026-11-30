@@ -9,9 +9,20 @@ public final class LayerManager {
         String id,
         int priority,
         Set<String> hide,
-        List<WidgetDefinition> widgets
+        List<WidgetDefinition> widgets,
+        List<String> onEnter,
+        List<String> onExit
     ) {
+        public Layer(String id, int priority,
+                     Set<String> hide,
+                     List<WidgetDefinition> widgets) {
+            this(id, priority, hide, widgets,
+                 List.of(), List.of());
+        }
+
         public Layer {
+            onEnter = List.copyOf(onEnter);
+            onExit = List.copyOf(onExit);
             hide = Set.copyOf(hide);
             widgets = List.copyOf(widgets);
         }
@@ -50,6 +61,34 @@ public final class LayerManager {
         } else {
             active.remove(id);
         }
+    }
+
+    public List<String> lifecycleActions(
+        String id, boolean entering
+    ) {
+        var layer = layers.get(id);
+
+        if (layer == null) {
+            throw new IllegalArgumentException(
+                "Unknown layer: " + id
+            );
+        }
+
+        return entering
+            ? layer.onEnter()
+            : layer.onExit();
+    }
+
+    public List<String> exitActions() {
+        return layers.values().stream()
+            .filter(layer -> active.contains(layer.id()))
+            .sorted(
+                Comparator.comparingInt(Layer::priority)
+                    .thenComparing(Layer::id)
+                    .reversed()
+            )
+            .flatMap(layer -> layer.onExit().stream())
+            .toList();
     }
 
     public void toggle(String id) {

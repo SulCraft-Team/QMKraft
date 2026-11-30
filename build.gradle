@@ -16,6 +16,11 @@ repositories {
 
 dependencies {
     compileOnly files(
+        providers.gradleProperty("effortlessbuilding_jar")
+            .getOrElse("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Fabulously Optimized/minecraft/mods/effortlessbuilding-fabric-26.3-4.3.jar")
+    )
+
+    compileOnly files(
         providers.gradleProperty("modmenu_jar")
             .getOrElse("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Fabulously Optimized/minecraft/mods/modmenu-21.0.0.jar")
     )

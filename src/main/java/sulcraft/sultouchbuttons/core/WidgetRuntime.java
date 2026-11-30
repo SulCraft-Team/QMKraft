@@ -19,6 +19,15 @@ public final class WidgetRuntime {
         String, ProfileDefinition.NativeControl
     > nativeControls = Map.of();
 
+    private static final
+        sulcraft.sultouchbuttons.core.action.ActionRegistry actions =
+            new sulcraft.sultouchbuttons.core.action.ActionRegistry();
+
+    public static
+        sulcraft.sultouchbuttons.core.action.ActionRegistry actions() {
+        return actions;
+    }
+
     private WidgetRuntime() {}
 
     public static WidgetRegistry registry() {
@@ -36,12 +45,23 @@ public final class WidgetRuntime {
             return layers.isActive(widget.action());
         }
 
+        if (widget.isProviderAction()) {
+            return actions.isActive(widget.action());
+        }
+
         return registry.isActive(widget.id());
     }
 
     public static void toggleLayer(String id) {
-        layers.toggle(id);
+        boolean entering = !layers.isActive(id);
+
+        var lifecycle =
+            layers.lifecycleActions(id, entering);
+
+        layers.setActive(id, entering);
         registry.reconcile(layers.resolve());
+
+        lifecycle.forEach(actions::execute);
     }
 
     public static Set<String> activeLayers() {
@@ -63,6 +83,32 @@ public final class WidgetRuntime {
             widget.appearance().effectiveOpacity(),
             widget.action().type()
         );
+    }
+
+    private static java.util.List<String> lifecycleIds(
+        java.util.List<ProfileDefinition.Action> hooks
+    ) {
+        if (hooks.size() > 64) {
+            throw new IllegalArgumentException(
+                "Too many lifecycle actions"
+            );
+        }
+
+        return hooks.stream().map(action -> {
+            if (!"provider".equals(action.type())
+                    || !"tap".equals(action.mode())
+                    || action.id() == null
+                    || action.id().length() > 256
+                    || !action.id().matches(
+                        "[a-z0-9_.-]+:[a-z0-9/._-]+"
+                    )) {
+                throw new IllegalArgumentException(
+                    "Invalid layer lifecycle action"
+                );
+            }
+
+            return action.id();
+        }).toList();
     }
 
     public static void activate(
@@ -94,7 +140,9 @@ public final class WidgetRuntime {
                 Set.copyOf(layer.hide()),
                 layer.widgets().stream()
                     .map(WidgetRuntime::convert)
-                    .toList()
+                    .toList(),
+                lifecycleIds(layer.onEnter()),
+                lifecycleIds(layer.onExit())
             ));
         }
 
@@ -102,6 +150,8 @@ public final class WidgetRuntime {
         next.reconcile(nextLayers.resolve());
 
         registry.clearClaims();
+
+        layers.exitActions().forEach(actions::execute);
 
         registry = next;
         layers = nextLayers;

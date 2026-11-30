@@ -227,6 +227,20 @@ public final class ProfileValidator {
                     "toggle".equals(action.mode()),
                     "Unsupported layer activation mode"
                 );
+            } else if ("provider".equals(action.type())) {
+                require(
+                    "tap".equals(action.mode()),
+                    "Provider actions currently require tap mode"
+                );
+
+                require(
+                    action.id() != null
+                        && action.id().length() <= 256
+                        && action.id().matches(
+                            "[a-z0-9_.-]+:[a-z0-9/._-]+"
+                        ),
+                    "Invalid provider action identifier"
+                );
             } else {
                 require(
                     "binding".equals(action.type()),
