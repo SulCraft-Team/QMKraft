@@ -21,6 +21,21 @@ public final class WidgetRuntime {
                 Map.of()
             );
 
+    private static final
+        sulcraft.qmkraft.core.collection.CollectionRegistry collections =
+            new sulcraft.qmkraft.core.collection.CollectionRegistry();
+
+    public static sulcraft.qmkraft.core.collection.CollectionRegistry
+        collections() {
+        return collections;
+    }
+
+    public static void refreshCollections() {
+        registry.reconcile(
+            collections.resolve(pages.current(), layers.resolve())
+        );
+    }
+
     public static String currentPage() {
         return pages.current();
     }
@@ -35,6 +50,7 @@ public final class WidgetRuntime {
         if (!pages.navigate(target)) return false;
 
         layers.setPageLayers(pages.activeLayers());
+        collections.enter(pages.current());
         reconcileTransition(before);
 
         return true;
@@ -43,7 +59,7 @@ public final class WidgetRuntime {
     private static void reconcileTransition(Set<String> before) {
         var after = layers.activeLayers();
 
-        registry.reconcile(layers.resolve());
+        refreshCollections();
 
         layers.transitionActions(before, after)
             .forEach(actions::execute);

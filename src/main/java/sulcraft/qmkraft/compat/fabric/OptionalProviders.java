@@ -10,6 +10,7 @@ public final class OptionalProviders {
     private OptionalProviders() {}
 
     public static void register() {
+        registerModMenu();
         WidgetRuntime.actions().register(
             "minecraft",
             new sulcraft.qmkraft.compat.minecraft.v26_3.MinecraftActionProvider()
@@ -24,6 +25,28 @@ public final class OptionalProviders {
             "4.3",
             "sulcraft.qmkraft.compat.effortlessbuilding.v4_3.EffortlessBuildingProvider"
         );
+    }
+
+    private static void registerModMenu() {
+        if (!FabricLoader.getInstance().isModLoaded("modmenu"))
+            return;
+
+        try {
+            var directory =
+                new sulcraft.qmkraft.compat.modmenu.ModConfigDirectory();
+
+            WidgetRuntime.actions().register("modmenu", directory);
+            WidgetRuntime.collections().register(
+                "mods/configs", directory
+            );
+
+            System.out.println(
+                "[QMKraft] Registered Mod Menu configuration directory"
+            );
+        } catch (RuntimeException | LinkageError error) {
+            System.err.println("[QMKraft] Mod Menu integration unavailable");
+            error.printStackTrace();
+        }
     }
 
     private static void register(
