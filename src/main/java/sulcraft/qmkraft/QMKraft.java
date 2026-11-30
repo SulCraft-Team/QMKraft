@@ -50,6 +50,7 @@ public final class QMKraft implements ClientModInitializer {
         );
         ProfileCommands.register(manager);
         sulcraft.qmkraft.compat.fabric.OptionalProviders.register();
+        sulcraft.qmkraft.compat.fabric.OptionalStateProviders.register();
 
 
 

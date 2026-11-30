@@ -62,6 +62,14 @@ public final class WidgetRuntime {
         return actions;
     }
 
+    private static final
+        sulcraft.qmkraft.core.state.StateRegistry states =
+            new sulcraft.qmkraft.core.state.StateRegistry();
+
+    public static sulcraft.qmkraft.core.state.StateRegistry states() {
+        return states;
+    }
+
     private WidgetRuntime() {}
 
     public static WidgetRegistry registry() {
@@ -117,7 +125,8 @@ public final class WidgetRuntime {
             widget.action().type(),
             sulcraft.qmkraft.core.appearance.WidgetStyle.from(
                 widget.appearance()
-            )
+            ),
+            widget.state()
         );
     }
 

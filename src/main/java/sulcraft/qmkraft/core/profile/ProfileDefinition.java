@@ -103,8 +103,26 @@ public record ProfileDefinition(
         String type,
         Position position,
         Appearance appearance,
-        Action action
-    ) {}
+        Action action,
+        String state
+    ) {
+        public Widget(
+            String id, String type, Position position,
+            Appearance appearance, Action action
+        ) {
+            this(id, type, position, appearance, action, null);
+        }
+
+        public Widget {
+            if (state != null &&
+                    (state.length() > 256 ||
+                     !state.matches("[a-z0-9_.-]+:[a-z0-9/._-]+"))) {
+                throw new IllegalArgumentException(
+                    "Invalid widget state reference: " + state
+                );
+            }
+        }
+    }
 
     public record Position(
         String anchor,

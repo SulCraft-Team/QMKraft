@@ -11,8 +11,20 @@ public record WidgetDefinition(
     float height,
     float opacity,
     String actionType,
-    sulcraft.qmkraft.core.appearance.WidgetStyle style
+    sulcraft.qmkraft.core.appearance.WidgetStyle style,
+    String state
 ) {
+    public WidgetDefinition(
+        String id, String label, String action,
+        String mode, float x, float y,
+        float width, float height, float opacity,
+        String actionType,
+        sulcraft.qmkraft.core.appearance.WidgetStyle style
+    ) {
+        this(id, label, action, mode, x, y, width, height,
+             opacity, actionType, style, null);
+    }
+
     public WidgetDefinition(
         String id, String label, String action,
         String mode, float x, float y,

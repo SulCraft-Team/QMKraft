@@ -143,8 +143,19 @@ public final class TouchAdapter {
                         || WidgetRuntime.actions()
                             .isAvailable(widget.action());
 
-            boolean active =
-                available && WidgetRuntime.isActive(widget);
+            var externalState = widget.state() == null
+                ? null
+                : WidgetRuntime.states().read(widget.state());
+
+            boolean active = available && (
+                externalState == null
+                    ? WidgetRuntime.isActive(widget)
+                    : externalState ==
+                        sulcraft.qmkraft.core.state.FeatureState.ACTIVE
+            );
+
+            boolean stateAvailable = externalState !=
+                sulcraft.qmkraft.core.state.FeatureState.UNAVAILABLE;
 
             boolean pressed =
                 WidgetRuntime.registry().isPressed(widget.id());
@@ -155,7 +166,7 @@ public final class TouchAdapter {
             var visual = widget.style().resolve(
                 widget.label(),
                 widget.opacity(),
-                available,
+                available && stateAvailable,
                 active,
                 pressed,
                 pulsing
