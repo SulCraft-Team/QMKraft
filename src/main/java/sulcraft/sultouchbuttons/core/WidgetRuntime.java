@@ -7,6 +7,16 @@ public final class WidgetRuntime {
     private static WidgetRegistry registry =
         new WidgetRegistry();
 
+    private static java.util.Map<
+        String, ProfileDefinition.NativeControl
+    > nativeControls = java.util.Map.of();
+
+    public static ProfileDefinition.NativeControl
+        nativeControl(String id) {
+
+        return nativeControls.get(id);
+    }
+
     private WidgetRuntime() {}
 
     public static WidgetRegistry registry() {
@@ -43,5 +53,6 @@ public final class WidgetRuntime {
 
         registry.clearClaims();
         registry = next;
+        nativeControls = layout.nativeControls();
     }
 }

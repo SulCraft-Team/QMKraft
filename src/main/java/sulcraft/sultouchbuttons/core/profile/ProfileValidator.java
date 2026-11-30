@@ -70,6 +70,49 @@ public final class ProfileValidator {
                 "Too many widgets"
             );
 
+            require(
+                layout.nativeControls().size() <= 128,
+                "Too many native control overrides"
+            );
+
+            for (var nativeEntry :
+                    layout.nativeControls().entrySet()) {
+
+                require(
+                    validId(nativeEntry.getKey()),
+                    "Invalid native control ID"
+                );
+
+                var control = nativeEntry.getValue();
+
+                require(
+                    control != null,
+                    "Missing native control definition"
+                );
+
+                boolean hasGeometry =
+                    control.x() != null
+                    || control.y() != null
+                    || control.size() != null;
+
+                if (hasGeometry) {
+                    require(
+                        control.x() != null
+                        && control.y() != null
+                        && control.size() != null,
+                        "Native geometry requires x, y and size"
+                    );
+
+                    require(
+                        normalized(control.x())
+                        && normalized(control.y())
+                        && normalized(control.size())
+                        && control.size() > 0,
+                        "Invalid native control geometry"
+                    );
+                }
+            }
+
             var ids = new HashSet<String>();
 
             for (var widget : layout.widgets()) {

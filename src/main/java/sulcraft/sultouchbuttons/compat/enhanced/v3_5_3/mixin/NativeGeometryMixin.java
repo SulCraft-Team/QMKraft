@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import sulcraft.sultouchbuttons.core.WidgetRuntime;
 import sulcraft.sultouchbuttons.compat.enhanced.v3_5_3.NativeGeometry;
 
 @Mixin(
@@ -24,15 +25,12 @@ public abstract class NativeGeometryMixin {
         @Coerce Object view,
         CallbackInfoReturnable<Object> cir
     ) {
-        if (!Boolean.getBoolean(
-            "sultouchbuttons.test.nativeGeometry"
-        )) {
-            return;
-        }
+        String id = ((NativeButtonAccessor) button)
+            .sulbuttons$name();
 
-        var b = (NativeButtonAccessor) button;
+        var control = WidgetRuntime.nativeControl(id);
 
-        if (!b.sulbuttons$name().equals("attack")) {
+        if (control == null || control.size() == null) {
             return;
         }
 
@@ -42,16 +40,45 @@ public abstract class NativeGeometryMixin {
         int height = v.sulbuttons$height();
 
         int unit = Math.max(
-            1, Math.round(height * 0.11f / 20)
+            1, Math.round(height * control.size() / 20)
         );
 
-        int x = Math.round(width * 0.70f);
-        int y = Math.round(height * 0.035f);
+        int side = unit * 20;
+
+        int x = Math.round(width * control.x());
+        int y = Math.round(height * control.y());
+
+        x = Math.max(0, Math.min(x, width - side));
+        y = Math.max(0, Math.min(y, height - side));
 
         cir.setReturnValue(
             NativeGeometry.createBox(
                 cir.getReturnValue(), x, y, unit
             )
         );
+    }
+
+    @Inject(
+        method = "shown",
+        at = @At("RETURN"),
+        cancellable = true
+    )
+    private static void sulbuttons$visibility(
+        @Coerce Object button,
+        @Coerce Object mode,
+        CallbackInfoReturnable<Boolean> cir
+    ) {
+        if (!cir.getReturnValue()) {
+            return;
+        }
+
+        String id = ((NativeButtonAccessor) button)
+            .sulbuttons$name();
+
+        var control = WidgetRuntime.nativeControl(id);
+
+        if (control != null && !control.isVisible()) {
+            cir.setReturnValue(false);
+        }
     }
 }
