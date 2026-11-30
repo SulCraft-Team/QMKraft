@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.18.+'
+    id 'net.fabricmc.fabric-loom' version '1.18.4'
 }
 
 version = project.mod_version
@@ -17,18 +17,18 @@ repositories {
 dependencies {
     compileOnly files(
         providers.gradleProperty("effortlessbuilding_jar")
-            .getOrElse("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Fabulously Optimized/minecraft/mods/effortlessbuilding-fabric-26.3-4.3.jar")
+            .getOrElse("libs/effortlessbuilding-fabric-26.3-4.3.jar")
     )
 
     compileOnly files(
         providers.gradleProperty("modmenu_jar")
-            .getOrElse("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Fabulously Optimized/minecraft/mods/modmenu-21.0.0.jar")
+            .getOrElse("libs/modmenu-21.0.0.jar")
     )
 
 
     compileOnly files(
         providers.gradleProperty("enhanced_jar")
-            .getOrElse("${System.getProperty('user.home')}/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Fabulously Optimized/minecraft/mods/Controlify-Enhanced-3.5.3-3.6+mc26.3-universal.jar")
+            .getOrElse("libs/Controlify-Enhanced-3.5.3-3.6+mc26.3-universal.jar")
     )
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
