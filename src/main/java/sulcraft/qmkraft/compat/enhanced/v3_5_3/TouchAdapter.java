@@ -49,7 +49,7 @@ public final class TouchAdapter {
                 if (WidgetRuntime.registry()
                         .claim(finger, widget.id())) {
                     if (WidgetRuntime.navigate(widget.action())) {
-                        MinecraftWidgetAudio.play(widget.sound());
+                        MinecraftWidgetAudio.play(WidgetRuntime.soundFor(widget));
                     }
                     return true;
                 }
@@ -61,7 +61,7 @@ public final class TouchAdapter {
                 if (WidgetRuntime.registry()
                         .claim(finger, widget.id())) {
                     WidgetRuntime.toggleLayer(widget.action());
-                    MinecraftWidgetAudio.play(widget.sound());
+                    MinecraftWidgetAudio.play(WidgetRuntime.soundFor(widget));
                     WidgetRuntime.registry().acknowledge(widget.id());
                     return true;
                 }
@@ -74,7 +74,7 @@ public final class TouchAdapter {
                         .claim(finger, widget.id())) {
                     if (WidgetRuntime.actions()
                             .execute(widget.action())) {
-                        MinecraftWidgetAudio.play(widget.sound());
+                        MinecraftWidgetAudio.play(WidgetRuntime.soundFor(widget));
                         WidgetRuntime.registry().acknowledge(widget.id());
                     }
                     return true;
@@ -96,7 +96,7 @@ public final class TouchAdapter {
             if (binding == null) continue;
 
             if (WidgetRuntime.registry().claim(finger, widget.id())) {
-                MinecraftWidgetAudio.play(widget.sound());
+                MinecraftWidgetAudio.play(WidgetRuntime.soundFor(widget));
                 if ("tap".equals(widget.mode())) {
                     binding.fakePress();
                     WidgetRuntime.registry().acknowledge(widget.id());

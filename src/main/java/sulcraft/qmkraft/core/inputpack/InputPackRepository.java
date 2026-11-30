@@ -289,7 +289,8 @@ public final class InputPackRepository {
             profile.schemaVersion(),
             profile.id(),
             entry.name(),
-            profile.layouts()
+            profile.layouts(),
+            profile.actionSounds()
         );
     }
 

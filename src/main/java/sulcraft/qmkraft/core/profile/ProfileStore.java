@@ -295,7 +295,8 @@ public final class ProfileStore {
             original.schemaVersion(),
             newId,
             original.name(),
-            original.layouts()
+            original.layouts(),
+            original.actionSounds()
         );
 
         save(imported, false);

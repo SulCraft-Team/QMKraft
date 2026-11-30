@@ -86,6 +86,18 @@ public final class WidgetRuntime {
         return states;
     }
 
+    private static Map<
+        String, sulcraft.qmkraft.core.audio.WidgetSound
+    > actionSounds = Map.of();
+
+    public static sulcraft.qmkraft.core.audio.WidgetSound
+        soundFor(WidgetDefinition widget) {
+
+        return widget.sound() != null
+            ? widget.sound()
+            : actionSounds.get(widget.action());
+    }
+
     private WidgetRuntime() {}
 
     public static WidgetRegistry registry() {
@@ -174,6 +186,10 @@ public final class WidgetRuntime {
     }
 
     public static final class PreparedActivation {
+        private final Map<
+            String, sulcraft.qmkraft.core.audio.WidgetSound
+        > actionSounds;
+
         private final WidgetRegistry registry;
         private final LayerManager layers;
         private final sulcraft.qmkraft.core.page.PageManager pages;
@@ -184,8 +200,10 @@ public final class WidgetRuntime {
             WidgetRegistry registry,
             LayerManager layers,
             sulcraft.qmkraft.core.page.PageManager pages,
-            Map<String, ProfileDefinition.NativeControl> nativeControls
+            Map<String, ProfileDefinition.NativeControl> nativeControls,
+            Map<String, sulcraft.qmkraft.core.audio.WidgetSound> actionSounds
         ) {
+            this.actionSounds = actionSounds;
             this.registry = registry;
             this.layers = layers;
             this.pages = pages;
@@ -242,7 +260,8 @@ public final class WidgetRuntime {
             next,
             nextLayers,
             nextPages,
-            layout.nativeControls()
+            layout.nativeControls(),
+            profile.actionSounds()
         );
     }
 
@@ -257,6 +276,7 @@ public final class WidgetRuntime {
         layers = prepared.layers;
         pages = prepared.pages;
         nativeControls = prepared.nativeControls;
+        actionSounds = prepared.actionSounds;
 
         layers.transitionActions(
             Set.of(), layers.activeLayers()

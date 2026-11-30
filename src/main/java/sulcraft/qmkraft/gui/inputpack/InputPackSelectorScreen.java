@@ -87,7 +87,12 @@ public final class InputPackSelectorScreen extends Screen {
             columnWidth, listHeight,
             left, listY,
             icons, false,
-            this::choose
+            entry -> {
+                String before = pendingId;
+                choose(entry);
+                if (!Objects.equals(before, pendingId))
+                    playTransferSound();
+            }
         );
 
         selected = new InputPackList(
@@ -95,7 +100,12 @@ public final class InputPackSelectorScreen extends Screen {
             columnWidth, listHeight,
             right, listY,
             icons, true,
-            this::unchoose
+            entry -> {
+                String before = pendingId;
+                unchoose(entry);
+                if (!Objects.equals(before, pendingId))
+                    playTransferSound();
+            }
         );
 
         addRenderableWidget(search);
@@ -222,6 +232,15 @@ public final class InputPackSelectorScreen extends Screen {
 
         done.active = entries.stream()
             .anyMatch(this::isPending);
+    }
+
+    private void playTransferSound() {
+        sulcraft.qmkraft.compat.minecraft.v26_3.audio
+            .MinecraftWidgetAudio.play(
+                new sulcraft.qmkraft.core.audio.WidgetSound(
+                    "minecraft:ui.button.click", 1.0f, 1.0f
+                )
+            );
     }
 
     private void choose(

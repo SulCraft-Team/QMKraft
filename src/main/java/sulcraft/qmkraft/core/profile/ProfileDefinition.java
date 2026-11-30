@@ -7,8 +7,34 @@ public record ProfileDefinition(
     int schemaVersion,
     String id,
     String name,
-    Map<String, Layout> layouts
+    Map<String, Layout> layouts,
+    Map<String, sulcraft.qmkraft.core.audio.WidgetSound> actionSounds
 ) {
+    public ProfileDefinition(
+        int schemaVersion, String id, String name,
+        Map<String, Layout> layouts
+    ) {
+        this(schemaVersion, id, name, layouts, Map.of());
+    }
+
+    public ProfileDefinition {
+        actionSounds = actionSounds == null
+            ? Map.of() : Map.copyOf(actionSounds);
+
+        if (actionSounds.size() > 512)
+            throw new IllegalArgumentException(
+                "Too many action sounds"
+            );
+
+        for (String action : actionSounds.keySet()) {
+            if (action.length() > 256 ||
+                !action.matches("[a-z0-9_.-]+:[a-z0-9/._-]+"))
+                throw new IllegalArgumentException(
+                    "Invalid sound action: " + action
+                );
+        }
+    }
+
     public record Layout(
         List<Widget> widgets,
         Map<String, NativeControl> nativeControls,

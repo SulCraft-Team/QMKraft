@@ -65,13 +65,6 @@ public final class InputPackList
         MouseButtonEvent event,
         boolean doubleClick
     ) {
-        System.out.println(
-            "[QMKraft] List click: "
-                + event.x() + ", " + event.y()
-                + " button=" + event.button()
-                + " selectedColumn=" + selectedColumn
-        );
-
         if ((event.button() == 0 || event.button() == 1)
             && isMouseOver(event.x(), event.y())) {
 
@@ -87,12 +80,6 @@ public final class InputPackList
                     && event.x() < row.getContentX() + 32
                     && event.y() >= row.getContentY()
                     && event.y() < row.getContentY() + 32;
-
-                System.out.println(
-                    "[QMKraft] Pack=" + row.pack.name()
-                        + " icon=" + overIcon
-                        + " valid=" + row.pack.valid()
-                );
 
                 if (row.pack.valid()
                     && (overIcon || (event.button() == 0 && doubleClick))) {

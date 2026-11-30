@@ -137,7 +137,8 @@ public final class ProfileManager {
             original.schemaVersion(),
             id,
             name,
-            original.layouts()
+            original.layouts(),
+            original.actionSounds()
         );
 
         store.repository().duplicate(sourceId, copy);
@@ -162,7 +163,8 @@ public final class ProfileManager {
             original.schemaVersion(),
             original.id(),
             name,
-            original.layouts()
+            original.layouts(),
+            original.actionSounds()
         );
 
         store.save(renamed, true);
@@ -246,7 +248,8 @@ public final class ProfileManager {
             original.schemaVersion(),
             newId,
             original.name() + " (copy)",
-            original.layouts()
+            original.layouts(),
+            original.actionSounds()
         );
 
         store.save(copy, false);
