@@ -60,6 +60,52 @@ public final class InputPackList
         return row == null ? null : row.pack;
     }
 
+    @Override
+    public boolean mouseClicked(
+        MouseButtonEvent event,
+        boolean doubleClick
+    ) {
+        System.out.println(
+            "[QMKraft] List click: "
+                + event.x() + ", " + event.y()
+                + " button=" + event.button()
+                + " selectedColumn=" + selectedColumn
+        );
+
+        if ((event.button() == 0 || event.button() == 1)
+            && isMouseOver(event.x(), event.y())) {
+
+            Row row = getEntryAtPosition(
+                event.x(), event.y()
+            );
+
+            if (row != null) {
+                setSelected(row);
+
+                boolean overIcon =
+                    event.x() >= row.getContentX()
+                    && event.x() < row.getContentX() + 32
+                    && event.y() >= row.getContentY()
+                    && event.y() < row.getContentY() + 32;
+
+                System.out.println(
+                    "[QMKraft] Pack=" + row.pack.name()
+                        + " icon=" + overIcon
+                        + " valid=" + row.pack.valid()
+                );
+
+                if (row.pack.valid()
+                    && (overIcon || (event.button() == 0 && doubleClick))) {
+
+                    transfer.accept(row.pack);
+                    return true;
+                }
+            }
+        }
+
+        return super.mouseClicked(event, doubleClick);
+    }
+
     public final class Row
         extends ObjectSelectionList.Entry<Row> {
 
@@ -138,7 +184,8 @@ public final class InputPackList
                 0xFFAAAAAA
             );
 
-            if (pack.metadata() != null) {
+            if (pack.metadata() != null
+                && !pack.metadata().version().isBlank()) {
                 graphics.text(
                     font,
                     font.plainSubstrByWidth(

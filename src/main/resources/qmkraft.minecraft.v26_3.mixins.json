@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "sulcraft.qmkraft.compat.minecraft.v26_3.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ControlsOptionsListMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

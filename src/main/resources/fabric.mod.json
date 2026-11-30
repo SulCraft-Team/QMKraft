@@ -25,7 +25,8 @@
   },
   "mixins": [
     "qmkraft.enhanced.mixins.json",
-    "qmkraft.allowmobilescroll.mixins.json"
+    "qmkraft.allowmobilescroll.mixins.json",
+    "qmkraft.minecraft.v26_3.mixins.json"
   ],
   "suggests": {
     "modmenu": "*"
