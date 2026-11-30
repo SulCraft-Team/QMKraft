@@ -49,7 +49,7 @@ public final class WidgetRuntime {
             return actions.isActive(widget.action());
         }
 
-        return registry.isActive(widget.id());
+        return registry.isFunctionallyActive(widget.id());
     }
 
     public static void toggleLayer(String id) {
@@ -81,7 +81,10 @@ public final class WidgetRuntime {
             widget.appearance().width(),
             widget.appearance().height(),
             widget.appearance().effectiveOpacity(),
-            widget.action().type()
+            widget.action().type(),
+            sulcraft.sultouchbuttons.core.appearance.WidgetStyle.from(
+                widget.appearance()
+            )
         );
     }
 

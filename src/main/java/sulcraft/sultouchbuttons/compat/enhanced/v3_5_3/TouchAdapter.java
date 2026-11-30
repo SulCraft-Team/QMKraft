@@ -46,6 +46,7 @@ public final class TouchAdapter {
                 if (WidgetRuntime.registry()
                         .claim(finger, widget.id())) {
                     WidgetRuntime.toggleLayer(widget.action());
+                    WidgetRuntime.registry().acknowledge(widget.id());
                     return true;
                 }
 
@@ -55,7 +56,11 @@ public final class TouchAdapter {
             if (widget.isProviderAction()) {
                 if (WidgetRuntime.registry()
                         .claim(finger, widget.id())) {
-                    WidgetRuntime.actions().execute(widget.action());
+                    if (WidgetRuntime.actions()
+                            .isAvailable(widget.action())) {
+                        WidgetRuntime.actions().execute(widget.action());
+                        WidgetRuntime.registry().acknowledge(widget.id());
+                    }
                     return true;
                 }
 
@@ -77,6 +82,7 @@ public final class TouchAdapter {
             if (WidgetRuntime.registry().claim(finger, widget.id())) {
                 if ("tap".equals(widget.mode())) {
                     binding.fakePress();
+                    WidgetRuntime.registry().acknowledge(widget.id());
                 }
                 return true;
             }
@@ -127,11 +133,22 @@ public final class TouchAdapter {
             boolean active =
                 available && WidgetRuntime.isActive(widget);
 
-            float opacity = active
-                ? 1.0f
-                : widget.opacity();
+            boolean pressed =
+                WidgetRuntime.registry().isPressed(widget.id());
 
-            if (!available) opacity *= 0.35f;
+            boolean pulsing =
+                WidgetRuntime.registry().isPulsing(widget.id());
+
+            var visual = widget.style().resolve(
+                widget.label(),
+                widget.opacity(),
+                available,
+                active,
+                pressed,
+                pulsing
+            );
+
+            float opacity = visual.opacity();
 
             if (opacity <= 0.0f) continue;
 
@@ -152,14 +169,14 @@ public final class TouchAdapter {
                 x + bounds.width() - 1,
                 y + bounds.height() - 1,
                 withOpacity(
-                    active
+                    visual.highlighted()
                         ? 0xC0808080 : 0xA0202020,
                     opacity
                 )
             );
 
             graphics.centeredText(
-                mc.font, widget.label(),
+                mc.font, visual.label(),
                 bounds.centerX(),
                 bounds.centerY() - 4,
                 withOpacity(0xFFFFFFFF, opacity)

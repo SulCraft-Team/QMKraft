@@ -148,6 +148,24 @@ public final class ProfileValidator {
         }
     }
 
+    private static void validateAppearanceOverride(
+        ProfileDefinition.AppearanceOverride style
+    ) {
+        if (style == null) return;
+
+        require(
+            style.label() == null
+                || style.label().length() <= 128,
+            "Invalid state label"
+        );
+
+        require(
+            style.opacity() == null
+                || normalized(style.opacity()),
+            "Invalid state opacity"
+        );
+    }
+
     private static void validateWidgets(
         java.util.List<ProfileDefinition.Widget> widgets,
         java.util.Map<String, ProfileDefinition.Layer> layers
@@ -211,6 +229,26 @@ public final class ProfileValidator {
                 normalized(appearance.effectiveOpacity()),
                 "Invalid widget opacity"
             );
+
+            validateAppearanceOverride(appearance.active());
+            validateAppearanceOverride(appearance.pressed());
+            validateAppearanceOverride(appearance.unavailable());
+
+            if (appearance.pulse() != null) {
+                var pulse = appearance.pulse();
+
+                require(
+                    pulse.durationMs() >= 0
+                        && pulse.durationMs() <= 10000,
+                    "Invalid pulse duration"
+                );
+
+                validateAppearanceOverride(
+                    new ProfileDefinition.AppearanceOverride(
+                        pulse.label(), pulse.opacity()
+                    )
+                );
+            }
 
             require(
                 "rectangle".equals(appearance.shape()),

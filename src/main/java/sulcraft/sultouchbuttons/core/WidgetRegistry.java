@@ -15,6 +15,49 @@ public final class WidgetRegistry {
     private final Set<String> toggled = new HashSet<>();
     private final Set<String> pendingHolds = new HashSet<>();
 
+    private final Map<String, Long> pulses =
+        new HashMap<>();
+
+    public boolean isFunctionallyActive(String widgetId) {
+        var widget = widgets.get(widgetId);
+
+        if (widget == null || !widget.isBindingAction())
+            return false;
+
+        return switch (widget.mode()) {
+            case "toggle" -> toggled.contains(widgetId);
+            case "hold" -> isPressed(widgetId)
+                || pendingHolds.contains(widgetId);
+            default -> false;
+        };
+    }
+
+    public void acknowledge(String widgetId) {
+        var widget = widgets.get(widgetId);
+
+        if (widget == null) return;
+
+        int duration = widget.style().pulseDurationMs();
+
+        if (duration > 0) {
+            pulses.put(widgetId,
+                System.nanoTime() + duration * 1_000_000L);
+        }
+    }
+
+    public boolean isPulsing(String widgetId) {
+        Long until = pulses.get(widgetId);
+
+        if (until == null) return false;
+
+        if (until - System.nanoTime() <= 0) {
+            pulses.remove(widgetId);
+            return false;
+        }
+
+        return true;
+    }
+
     public boolean isActive(String widgetId) {
         return isPressed(widgetId)
             || toggled.contains(widgetId)
@@ -73,6 +116,7 @@ public final class WidgetRegistry {
 
         toggled.removeAll(changed);
         pendingHolds.removeAll(changed);
+        pulses.keySet().removeAll(changed);
 
         widgets.clear();
         widgets.putAll(next);
@@ -142,5 +186,6 @@ public final class WidgetRegistry {
         consumed.clear();
         toggled.clear();
         pendingHolds.clear();
+        pulses.clear();
     }
 }

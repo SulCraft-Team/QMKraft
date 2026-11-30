@@ -10,8 +10,20 @@ public record WidgetDefinition(
     float width,
     float height,
     float opacity,
-    String actionType
+    String actionType,
+    sulcraft.sultouchbuttons.core.appearance.WidgetStyle style
 ) {
+    public WidgetDefinition(
+        String id, String label, String action,
+        String mode, float x, float y,
+        float width, float height, float opacity,
+        String actionType
+    ) {
+        this(id, label, action, mode, x, y,
+             width, height, opacity, actionType,
+             sulcraft.sultouchbuttons.core.appearance.WidgetStyle.DEFAULT);
+    }
+
     public WidgetDefinition(
         String id, String label, String action,
         String mode, float x, float y,

@@ -95,8 +95,20 @@ public record ProfileDefinition(
         String shape,
         float width,
         float height,
-        Float opacity
+        Float opacity,
+        AppearanceOverride active,
+        AppearanceOverride pressed,
+        PulseAppearance pulse,
+        AppearanceOverride unavailable
     ) {
+        public Appearance(
+            String label, String shape,
+            float width, float height, Float opacity
+        ) {
+            this(label, shape, width, height, opacity,
+                 null, null, null, null);
+        }
+
         public Appearance(
             String label, String shape,
             float width, float height
@@ -108,6 +120,17 @@ public record ProfileDefinition(
             return opacity == null ? 1.0f : opacity;
         }
     }
+
+    public record AppearanceOverride(
+        String label,
+        Float opacity
+    ) {}
+
+    public record PulseAppearance(
+        int durationMs,
+        String label,
+        Float opacity
+    ) {}
 
     public record Action(
         String type,
