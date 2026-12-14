@@ -72,6 +72,8 @@ public final class NativeWorldGestureRuntime {
     }
 
     public static void screenBoundary() {
+        NativeWidgetRouting.reset();
+
         var contacts =
             TouchRuntime.tracker().discardScreenEvents();
 
@@ -108,6 +110,8 @@ public final class NativeWorldGestureRuntime {
         var settings = InputSettings.current();
 
         boolean next = NATIVE
+            && sulcraft.qmkraft.core.WidgetRuntime
+                .hudVisibility().gameplayEnabled()
             && enabled
             && settings.get(Option.CROSSHAIR)
             && settings.get(Option.ADAPTIVE);
@@ -242,7 +246,8 @@ public final class NativeWorldGestureRuntime {
     public static boolean allowsCamera(
         TouchTracker.Finger finger
     ) {
-        if (blockedByScreen(finger))
+        if (!sulcraft.qmkraft.core.WidgetRuntime.hudVisibility().gameplayEnabled()
+                || blockedByScreen(finger))
             return false;
 
         if (!live || !GESTURES.owns(finger))
@@ -266,9 +271,17 @@ public final class NativeWorldGestureRuntime {
         var events =
             TouchRuntime.tracker().drainEvents();
 
-        if (mc.player == null
+        if (!sulcraft.qmkraft.core.WidgetRuntime.hudVisibility().gameplayEnabled()
+                || mc.player == null
                 || mc.gui.screen() != null
                 || !mc.isWindowActive()) {
+
+            for (var event : events) {
+                NativeWidgetRouting.route(event);
+                HudModeTransitions.update();
+            }
+
+            NativeWidgetRouting.update();
 
             GESTURES.cancel();
 
@@ -285,6 +298,21 @@ public final class NativeWorldGestureRuntime {
             / Math.max(1, window.getGuiScaledHeight());
 
         for (var event : events) {
+            boolean widgetOwned =
+                NativeWidgetRouting.route(event);
+
+            HudModeTransitions.update();
+
+            if (mc.gui.screen() != null
+                    || !sulcraft.qmkraft.core.WidgetRuntime
+                        .hudVisibility().gameplayEnabled()) {
+                GESTURES.cancel();
+                break;
+            }
+
+            if (widgetOwned)
+                continue;
+
             GESTURES.accept(
                 event,
                 aspect,
@@ -292,6 +320,8 @@ public final class NativeWorldGestureRuntime {
                     || TouchOwnership.reserved(finger)
             );
         }
+
+        NativeWidgetRouting.update();
 
         GESTURES.advance(
             System.nanoTime(),

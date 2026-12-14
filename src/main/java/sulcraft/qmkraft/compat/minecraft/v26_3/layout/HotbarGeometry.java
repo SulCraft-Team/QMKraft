@@ -23,6 +23,7 @@ public final class HotbarGeometry {
             && mc.gui.screen() == null
             && !mc.player.isSpectator()
             && !mc.gui.hud.isHidden()
+            && sulcraft.qmkraft.core.WidgetRuntime.hudVisibility().gameplayEnabled()
             && NativeHudRuntime.active();
     }
 

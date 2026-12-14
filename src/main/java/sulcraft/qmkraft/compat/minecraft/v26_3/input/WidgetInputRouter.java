@@ -23,17 +23,21 @@ public final class WidgetInputRouter {
     ) {
         this.backend = backend;
 
-        sulcraft.qmkraft.core.input.WidgetAvailability
-            .setBackend(backend);
-
         this.active = active;
         this.gestureAllowed = gestureAllowed;
+    }
+
+    public void activateBackend() {
+        sulcraft.qmkraft.core.input.WidgetAvailability
+            .setBackend(backend);
     }
 
     public boolean claim(
         FingerIdentity finger, float x, float y
     ) {
-        if (!active.getAsBoolean()) return false;
+        if (!sulcraft.qmkraft.core.WidgetRuntime.hudVisibility().hudEnabled()
+                || !active.getAsBoolean())
+            return false;
 
         if (WidgetRuntime.registry().owns(finger)) return true;
 
@@ -133,6 +137,11 @@ public final class WidgetInputRouter {
     public void update(Set<FingerIdentity> down) {
 
         var registry = WidgetRuntime.registry();
+        if (!sulcraft.qmkraft.core.WidgetRuntime.hudVisibility().hudEnabled()) {
+            registry.clearClaims();
+            return;
+        }
+
         registry.retainFingers(down);
 
         for (var event : registry.drainGestureEvents()) {

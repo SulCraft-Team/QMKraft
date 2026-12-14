@@ -187,6 +187,12 @@ public abstract class CrosshairGestureMixin {
         if (axis != USE && axis != ATTACK)
             return;
 
+        if (!sulcraft.qmkraft.core.WidgetRuntime
+                .hudVisibility().gameplayEnabled()) {
+            cir.setReturnValue(false);
+            return;
+        }
+
         if (sulcraft.qmkraft.compat.minecraft.v26_3
                 .input.NativeWorldGestureRuntime.live()) {
             cir.setReturnValue(false);
@@ -368,6 +374,10 @@ public abstract class CrosshairGestureMixin {
         if (mc.player == null
                 || mc.gui.screen() != null
                 || !mc.isWindowActive())
+            return;
+
+        if (!sulcraft.qmkraft.core.WidgetRuntime
+                .hudVisibility().gameplayEnabled())
             return;
 
         String key = axis == USE

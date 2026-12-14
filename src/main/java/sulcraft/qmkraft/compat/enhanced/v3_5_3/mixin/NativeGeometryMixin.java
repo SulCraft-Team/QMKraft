@@ -75,6 +75,12 @@ public abstract class NativeGeometryMixin {
         String id = ((NativeButtonAccessor) button)
             .sulbuttons$name();
 
+        if (!WidgetRuntime.hudVisibility().gameplayEnabled()
+                && !"close".equals(id)) {
+            cir.setReturnValue(false);
+            return;
+        }
+
         // QMKraft owns jump rendering and touch handling.
         if ("jump".equals(id)
                 || "chat".equals(id)

@@ -37,6 +37,12 @@ public abstract class BindingStateMixin {
 
         CustomBindingState.update(binding, false);
 
+        if (sulcraft.qmkraft.compat.minecraft.v26_3.input.NativeWidgetRouting.enabled())
+            return original;
+
+        if (!WidgetRuntime.hudVisibility().hudEnabled())
+            return original;
+
         if (inputComponent == null || suppressed)
             return original;
 

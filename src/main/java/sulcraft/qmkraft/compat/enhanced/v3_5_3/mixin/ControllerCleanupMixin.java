@@ -33,7 +33,8 @@ public abstract class ControllerCleanupMixin {
                 && next != touchscreen) {
 
             CustomKeyCleanup.releaseAll();
-            WidgetRuntime.registry().clearClaims();
+            if (!sulcraft.qmkraft.compat.minecraft.v26_3.input.NativeWidgetRouting.enabled())
+                WidgetRuntime.registry().clearClaims();
         }
     }
 }

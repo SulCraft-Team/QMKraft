@@ -277,6 +277,11 @@ public final class WidgetRegistry {
         return !claims.isEmpty() || !consumed.isEmpty();
     }
 
+    public void quarantine(Set<FingerIdentity> contacts) {
+        clearClaims();
+        consumed.addAll(contacts);
+    }
+
     public void clearClaims() {
         claims.clear();
         consumed.clear();

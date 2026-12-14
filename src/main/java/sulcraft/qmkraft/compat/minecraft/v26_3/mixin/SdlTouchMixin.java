@@ -12,6 +12,12 @@ import sulcraft.qmkraft.compat.minecraft.v26_3.input.SdlTouchBackend;
 @Mixin(Minecraft.class)
 public abstract class SdlTouchMixin {
 
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void qmkraft$sampleWidgets(CallbackInfo ci) {
+        sulcraft.qmkraft.compat.minecraft.v26_3.input
+            .NativeWidgetRouting.sampleOutput();
+    }
+
     @Inject(method = "runTick", at = @At("HEAD"))
     private void qmkraft$observeTouch(
         boolean advanceGameTime,
@@ -19,5 +25,14 @@ public abstract class SdlTouchMixin {
     ) {
         TouchRuntime.register(SdlTouchBackend.INSTANCE);
         TouchRuntime.install();
+
+        sulcraft.qmkraft.compat.minecraft.v26_3.input
+            .NativeWidgetRouting.initialize();
+
+        sulcraft.qmkraft.compat.minecraft.v26_3.input
+            .HudModeKeys.update();
+
+        sulcraft.qmkraft.compat.minecraft.v26_3.input
+            .HudModeTransitions.update();
     }
 }

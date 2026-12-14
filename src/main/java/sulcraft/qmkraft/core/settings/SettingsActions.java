@@ -16,6 +16,9 @@ public final class SettingsActions implements ActionProvider {
             case "smart_eating" -> Option.SMART_EATING;
             case "auto_eat" -> Option.AUTO_EAT;
             case "resume_mining" -> Option.RESUME_MINING;
+            case "toggle_gameplay_controls" -> Option.STREAM_DECK;
+            case "toggle_hud" -> Option.HIDE_ALL;
+
             default -> null;
         };
     }

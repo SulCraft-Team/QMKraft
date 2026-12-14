@@ -20,6 +20,15 @@ public final class NativeHudRuntime {
     }
 
     public static boolean active() {
+        var visibility = sulcraft.qmkraft.core.WidgetRuntime.hudVisibility();
+
+        if (!visibility.hudEnabled())
+            return false;
+
+        if (visibility.mode() ==
+                sulcraft.qmkraft.core.input.HudVisibility.Mode.STREAM_DECK)
+            return true;
+
         boolean nativeActive =
             TouchRuntime.ready()
             && TouchRuntime.hasTouchActivity();

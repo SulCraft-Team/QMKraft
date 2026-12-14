@@ -69,6 +69,12 @@ public final class NativeHotbarRuntime {
     public static void update() {
         var mc = Minecraft.getInstance();
 
+        if (!sulcraft.qmkraft.core.WidgetRuntime.hudVisibility().gameplayEnabled()) {
+            screenBoundary();
+            clear();
+            return;
+        }
+
         if (mc.player == null
                 || mc.gui.screen() != null
                 || !mc.isWindowActive()
@@ -96,7 +102,9 @@ public final class NativeHotbarRuntime {
 
             // Never reinterpret a GUI touch as a world
             // hotbar, offhand or inventory interaction.
-            if (inventoryContacts.contains(id))
+            if (inventoryContacts.contains(id)
+                    || NativeWorldGestureRuntime.blockedByScreen(finger)
+                    || NativeWidgetRouting.owns(finger))
                 continue;
 
 

@@ -32,6 +32,9 @@ public final class NativeButtonRuntime {
     private static Bounds buttonBounds(
         String id, int width, int height, float bottomOffset
     ) {
+        if (!sulcraft.qmkraft.core.WidgetRuntime.hudVisibility().gameplayEnabled())
+            return null;
+
         var control = WidgetRuntime.nativeControl(id);
 
         if (control != null && !control.isVisible())
@@ -91,6 +94,12 @@ public final class NativeButtonRuntime {
 
         var mc = Minecraft.getInstance();
 
+        if (!WidgetRuntime.hudVisibility().gameplayEnabled()) {
+            NativeHeldKeys.clearGameplay();
+            WidgetRuntime.nativeGestures().clear();
+            return;
+        }
+
         if (mc.player == null ||
             mc.gui.screen() != null ||
             !mc.isWindowActive()) {
@@ -114,6 +123,10 @@ public final class NativeButtonRuntime {
             new java.util.HashSet<FingerIdentity>();
 
         for (var finger : TouchRuntime.tracker().snapshot()) {
+            if (NativeWorldGestureRuntime.blockedByScreen(finger)
+                    || NativeWidgetRouting.owns(finger))
+                continue;
+
             if (NativeJoystickRuntime.STICK.owns(finger))
                 continue;
 

@@ -33,6 +33,12 @@ public final class TouchOwnership {
             finger.fingerId()
         );
 
+        if (NativeWorldGestureRuntime.blockedByScreen(finger))
+            return true;
+
+        if (NativeWidgetRouting.owns(finger))
+            return true;
+
         if (legacyClaims.contains(identity))
             return true;
 
@@ -53,7 +59,8 @@ public final class TouchOwnership {
         float y = finger.startY() * h;
 
         // Reserve the joystick before its next game tick.
-        if (Math.hypot(
+        if (WidgetRuntime.hudVisibility().gameplayEnabled()
+                && Math.hypot(
                 x - h * 0.17f,
                 y - h * 0.83f
             ) <= h * 0.11f)
@@ -72,7 +79,9 @@ public final class TouchOwnership {
         if (jump != null && jump.contains(x, y))
             return true;
 
-        if (!mc.player.isSpectator()
+        if (WidgetRuntime.hudVisibility().gameplayEnabled()
+                && mc.player != null
+                && !mc.player.isSpectator()
                 && !mc.gui.hud.isHidden()) {
 
             if (NativeHotbarRuntime.slotAt(x, y, w, h) >= 0)

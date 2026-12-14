@@ -31,6 +31,10 @@ public final class InputSettings {
             "Use equal-sized buttons in the generated Mods and Configs menus.", false),
         BUNDLE_FIX("bundleFix", "BundleFix",
             "Interactive bundles. Disable if using other bundle mods until compatibility is officially tested and supported.", true),
+        STREAM_DECK("streamDeckMode", "Stream Deck mode",
+            "Keep custom action buttons available while disabling touchscreen gameplay controls.", false),
+        HIDE_ALL("hideAllControls", "Hide all QMKraft controls",
+            "Override HUD visibility and restore the previous mode when disabled.", false),
         TRACE("gestureTrace", "Gesture diagnostics",
             "Log held items and adaptive gesture decisions for debugging.", false);
 

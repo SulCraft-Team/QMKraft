@@ -74,7 +74,10 @@ public abstract class KeyboardInputMixin extends ClientInput {
         }
 
 
-        if (mc.player == null || mc.gui.screen() != null) {
+        if (!sulcraft.qmkraft.core.WidgetRuntime.hudVisibility().gameplayEnabled()
+                || mc.player == null
+                || mc.gui.screen() != null
+                || !mc.isWindowActive()) {
             sulcraft.qmkraft.compat.minecraft.v26_3.input.NativeJoystickRuntime.STICK.clear();
             qmkraft$wasHeld = false;
             return;
@@ -83,7 +86,13 @@ public abstract class KeyboardInputMixin extends ClientInput {
         var window = mc.getWindow();
 
         var state = sulcraft.qmkraft.compat.minecraft.v26_3.input.NativeJoystickRuntime.STICK.update(
-            TouchRuntime.tracker().snapshot(),
+            TouchRuntime.tracker().snapshot().stream()
+                .filter(f ->
+                    !sulcraft.qmkraft.compat.minecraft.v26_3.input
+                        .NativeWorldGestureRuntime.blockedByScreen(f)
+                    && !sulcraft.qmkraft.compat.minecraft.v26_3.input
+                        .NativeWidgetRouting.owns(f))
+                .toList(),
             window.getGuiScaledWidth(),
             window.getGuiScaledHeight()
         );

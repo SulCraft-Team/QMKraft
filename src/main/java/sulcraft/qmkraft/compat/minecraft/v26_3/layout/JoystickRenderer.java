@@ -19,6 +19,9 @@ public final class JoystickRenderer {
         if (mc.player == null || mc.gui.screen() != null)
             return;
 
+        if (!WidgetRuntime.hudVisibility().gameplayEnabled())
+            return;
+
         var stick = NativeJoystickRuntime.STICK;
         var state = stick.state();
 

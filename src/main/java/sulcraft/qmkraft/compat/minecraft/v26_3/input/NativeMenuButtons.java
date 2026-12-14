@@ -24,6 +24,9 @@ public final class NativeMenuButtons {
     public static NativeButtonRuntime.Bounds bounds(
         String id, int width, int height
     ) {
+        if (!sulcraft.qmkraft.core.WidgetRuntime.hudVisibility().gameplayEnabled())
+            return null;
+
         var control = WidgetRuntime.nativeControl(id);
 
         if (control != null && !control.isVisible())
@@ -98,6 +101,10 @@ public final class NativeMenuButtons {
         int h = window.getGuiScaledHeight();
 
         for (var finger : fingers) {
+            if (NativeWorldGestureRuntime.blockedByScreen(finger)
+                    || NativeWidgetRouting.owns(finger))
+                continue;
+
             var contact = new Contact(
                 finger.deviceId(),
                 finger.fingerId(),

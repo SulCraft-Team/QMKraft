@@ -25,6 +25,9 @@ public final class QMKraft implements ClientModInitializer {
 
         sulcraft.qmkraft.core.settings.InputSettings.initialize(configDir);
 
+        sulcraft.qmkraft.compat.minecraft.v26_3.input
+            .HudModeKeys.register();
+
         var loader = FabricLoader.getInstance();
 
         if (!loader.isModLoaded("qmcontainers")) {

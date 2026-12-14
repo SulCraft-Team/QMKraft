@@ -36,7 +36,8 @@ public abstract class MouseCameraMixin {
 
         var mc = Minecraft.getInstance();
 
-        if (mc.player == null ||
+        if (!sulcraft.qmkraft.core.WidgetRuntime.hudVisibility().gameplayEnabled() ||
+            mc.player == null ||
             mc.gui.screen() != null ||
             !mc.isWindowActive()) {
 

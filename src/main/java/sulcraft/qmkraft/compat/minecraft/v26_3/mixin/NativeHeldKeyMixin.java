@@ -59,6 +59,12 @@ public abstract class NativeHeldKeyMixin {
         var key = (KeyMapping) (Object) this;
 
         if (sulcraft.qmkraft.compat.minecraft.v26_3
+                .input.NativeWidgetClicks.consume(key.getName())) {
+            cir.setReturnValue(true);
+            return;
+        }
+
+        if (sulcraft.qmkraft.compat.minecraft.v26_3
                 .input.NativeWorldActions.consumeClick(
                     key.getName()
                 )) {

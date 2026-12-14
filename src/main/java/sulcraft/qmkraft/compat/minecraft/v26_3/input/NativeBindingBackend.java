@@ -47,6 +47,11 @@ public final class NativeBindingBackend
         return KeyMapping.get(name);
     }
 
+    public String keyName(String action) {
+        KeyMapping key = resolve(action);
+        return key == null ? null : key.getName();
+    }
+
     @Override
     public boolean supports(String action) {
         return resolve(action) != null;
@@ -60,6 +65,11 @@ public final class NativeBindingBackend
         KeyMapping key = resolve(action);
 
         if (key == null) return false;
+
+        if (NativeWidgetRouting.enabled()) {
+            NativeWidgetClicks.tap(key.getName());
+            return true;
+        }
 
         var access = (KeyMappingAccessor) (Object) key;
 
