@@ -29,6 +29,8 @@ public final class InputSettings {
             "Resume the held mining gesture after automatic eating. Otherwise lift and hold again.", true),
         FIXED_GRID("fixedGeneratedGrid", "Fixed generated grid",
             "Use equal-sized buttons in the generated Mods and Configs menus.", false),
+        BUNDLE_FIX("bundleFix", "BundleFix",
+            "Interactive bundles. Disable if using other bundle mods until compatibility is officially tested and supported.", true),
         TRACE("gestureTrace", "Gesture diagnostics",
             "Log held items and adaptive gesture decisions for debugging.", false);
 

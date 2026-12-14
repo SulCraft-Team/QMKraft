@@ -1,6 +1,8 @@
 package sulcraft.qmkraft.compat.bundlefix.v26_3.mixin;
 
 import net.minecraft.client.Minecraft;
+import sulcraft.qmkraft.core.settings.InputSettings;
+import sulcraft.qmkraft.core.settings.InputSettings.Option;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -38,6 +40,15 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
         Slot slot, int index, int button, ContainerInput input
     );
 
+    @Unique
+    private boolean qmkraft$bundleEnabled() {
+        if (InputSettings.current().get(Option.BUNDLE_FIX))
+            return true;
+
+        qmkraft$closeBundlePanel();
+        return false;
+    }
+
     @Unique private Slot qmkraft$bundle;
     @Unique private Slot qmkraft$quietHover;
 
@@ -60,6 +71,9 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
         GuiGraphicsExtractor graphics, int mouseX, int mouseY,
         CallbackInfo ci
     ) {
+        if (!qmkraft$bundleEnabled())
+            return;
+
         BundleContents contents = qmkraft$contents();
 
         if (contents == null || contents.isEmpty()
@@ -124,13 +138,9 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
         MouseButtonEvent event, boolean doubleClick,
         CallbackInfoReturnable<Boolean> cir
     ) {
-        System.out.println(
-            "[QMKraft/Bundle] Click x=" + event.x()
-            + " y=" + event.y()
-            + " button=" + event.button()
-            + " carried=" + menu.getCarried()
-            + " panel=" + (qmkraft$bundle != null)
-        );
+
+        if (!qmkraft$bundleEnabled())
+            return;
 
         if (event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT)
             return;
@@ -158,12 +168,6 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
 
         Slot slot = getHoveredSlot(event.x(), event.y());
 
-        System.out.println(
-            "[QMKraft/Bundle] Hovered slot="
-            + (slot == null ? "none" : slot.index)
-            + " item="
-            + (slot == null ? "none" : slot.getItem())
-        );
 
         if (slot == null)
             return;
@@ -174,10 +178,6 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
         if (candidate == null || candidate.isEmpty())
             return;
 
-        System.out.println(
-            "[QMKraft/Bundle] Opening contents: "
-            + candidate.size() + " entries"
-        );
 
         qmkraft$bundle = slot;
         qmkraft$consumeRelease = true;
@@ -206,6 +206,9 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
 
     @Override
     public boolean qmkraft$handleOpenPanel(MouseButtonEvent event) {
+        if (!qmkraft$bundleEnabled())
+            return false;
+
         if (event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
                 || !menu.getCarried().isEmpty())
             return false;
@@ -239,9 +242,6 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
                             && mc.player != null && mc.gameMode != null
                             && qmkraft$bundle.allowModification(mc.player)) {
 
-                        System.out.println(
-                            "[QMKraft/Bundle] Extracting index=" + index
-                        );
 
                         Slot source = qmkraft$bundle;
 

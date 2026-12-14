@@ -20,6 +20,25 @@ public final class InputSettingsSmokeTest {
             var settings = InputSettings.load(file, props);
             check(!settings.get(Option.CROSSHAIR) && settings.get(Option.ADAPTIVE), "Original defaults");
             check(!settings.get(Option.AUTO_EAT) && settings.get(Option.RESUME_MINING), "Automation opt-in and resume default");
+            check(settings.get(Option.BUNDLE_FIX),
+                "BundleFix defaults on");
+
+            settings.set(Option.BUNDLE_FIX, false);
+            check(!InputSettings.load(file, props).get(Option.BUNDLE_FIX),
+                "BundleFix disabled preference persisted");
+
+            props.setProperty("qmkraft.bundleFix", "true");
+            var bundleLocked = InputSettings.load(file, props);
+            check(bundleLocked.get(Option.BUNDLE_FIX)
+                && "qmkraft.bundleFix".equals(bundleLocked.lockedBy(Option.BUNDLE_FIX)),
+                "BundleFix JVM override");
+
+            props.clear();
+            check(!InputSettings.load(file, props).get(Option.BUNDLE_FIX),
+                "BundleFix preference restored after override");
+
+            settings.set(Option.BUNDLE_FIX, true);
+
             check(settings.get(Option.SMART_EATING), "Smart Eating defaults on");
             settings.set(Option.SMART_EATING, false);
             check(!InputSettings.load(file, props).get(Option.SMART_EATING), "Smart Eating preference persisted");
