@@ -39,7 +39,7 @@ public final class QMKraftOptionsScreen extends Screen {
             () -> openPlaceholder("Layers & Pages"));
 
         addButton("Input Settings", x, y + 72, w,
-            () -> openPlaceholder("Input Settings"));
+            () -> minecraft.gui.setScreen(new InputSettingsScreen(this)));
 
         addButton("Advanced", x, y + 96, w,
             () -> minecraft.gui.setScreen(

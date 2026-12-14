@@ -1,0 +1,11 @@
+{
+  "required": false,
+  "package": "sulcraft.qmkraft.compat.inventoryhud.v3_4_37.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "ArmorCounterMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

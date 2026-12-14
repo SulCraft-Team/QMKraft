@@ -7,8 +7,18 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(value = TouchPad.class, remap = false)
 public interface TouchPadAccessor {
+    @Invoker("mode")
+    static dev.isxander.controlify.touch.TouchMode sulbuttons$mode() {
+        throw new AssertionError();
+    }
+
     @Invoker("entity")
     static ControllerEntity sulbuttons$entity() {
+        throw new AssertionError();
+    }
+
+    @Invoker("hint")
+    static void qmkraft$touchMouseHint(String value) {
         throw new AssertionError();
     }
 }

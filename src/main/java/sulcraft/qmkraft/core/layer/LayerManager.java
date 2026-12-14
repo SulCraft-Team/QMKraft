@@ -29,6 +29,7 @@ public final class LayerManager {
     }
 
     private final List<WidgetDefinition> base;
+    private final List<WidgetDefinition> globals;
     private final Map<String, Layer> layers =
         new LinkedHashMap<>();
     private final Set<String> active = new HashSet<>();
@@ -72,7 +73,15 @@ public final class LayerManager {
     }
 
     public LayerManager(List<WidgetDefinition> base) {
+        this(base, List.of());
+    }
+
+    public LayerManager(
+        List<WidgetDefinition> base,
+        List<WidgetDefinition> globals
+    ) {
         this.base = List.copyOf(base);
+        this.globals = List.copyOf(globals);
     }
 
     public void register(Layer layer) {
@@ -165,6 +174,10 @@ public final class LayerManager {
                     result.put(widget.id(), widget);
                 }
             });
+
+        for (var widget : globals) {
+            result.put(widget.id(), widget);
+        }
 
         return List.copyOf(result.values());
     }

@@ -23,6 +23,8 @@ public final class QMKraft implements ClientModInitializer {
             .getConfigDir()
             .resolve("qmkraft");
 
+        sulcraft.qmkraft.core.settings.InputSettings.initialize(configDir);
+
         var loader = FabricLoader.getInstance();
 
         var store = new ProfileStore(

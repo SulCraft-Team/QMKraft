@@ -14,6 +14,26 @@ public final class CollectionRegistry {
             );
     }
 
+    public boolean handlesNavigation(
+        String id, String target
+    ) {
+        var provider = providers.get(id);
+
+        return provider != null
+            && provider.handlesNavigation(target);
+    }
+
+    public boolean navigate(String id, String target) {
+        var provider = providers.get(id);
+
+        if (provider == null
+                || !provider.handlesNavigation(target))
+            return false;
+
+        provider.navigate(target);
+        return true;
+    }
+
     public void enter(String id) {
         var provider = providers.get(id);
         if (provider != null) provider.reset();

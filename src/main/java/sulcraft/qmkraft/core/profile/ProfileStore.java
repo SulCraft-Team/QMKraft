@@ -296,7 +296,9 @@ public final class ProfileStore {
             newId,
             original.name(),
             original.layouts(),
-            original.actionSounds()
+            original.actionSounds(),
+            original.gestureDefaults(),
+            original.defaultVisibility()
         );
 
         save(imported, false);

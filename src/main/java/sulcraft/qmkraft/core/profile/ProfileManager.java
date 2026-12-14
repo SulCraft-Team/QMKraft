@@ -138,7 +138,8 @@ public final class ProfileManager {
             id,
             name,
             original.layouts(),
-            original.actionSounds()
+            original.actionSounds(),
+            original.gestureDefaults()
         );
 
         store.repository().duplicate(sourceId, copy);
@@ -164,7 +165,8 @@ public final class ProfileManager {
             original.id(),
             name,
             original.layouts(),
-            original.actionSounds()
+            original.actionSounds(),
+            original.gestureDefaults()
         );
 
         store.save(renamed, true);
@@ -249,7 +251,8 @@ public final class ProfileManager {
             newId,
             original.name() + " (copy)",
             original.layouts(),
-            original.actionSounds()
+            original.actionSounds(),
+            original.gestureDefaults()
         );
 
         store.save(copy, false);

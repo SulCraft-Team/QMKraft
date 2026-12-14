@@ -41,10 +41,16 @@ public final class WidgetRuntime {
     }
 
     public static boolean canNavigate(String target) {
-        return pages.canNavigate(target);
+        return collections.handlesNavigation(
+            pages.current(), target
+        ) || pages.canNavigate(target);
     }
 
     public static boolean navigate(String target) {
+
+        if (collections.navigate(pages.current(), target))
+            return true;
+
         var before = layers.activeLayers();
 
         if (!pages.navigate(target)) return false;
@@ -69,9 +75,32 @@ public final class WidgetRuntime {
         String, ProfileDefinition.NativeControl
     > nativeControls = Map.of();
 
+    private static sulcraft.qmkraft.core.gesture.NativeGestureRegistry nativeGestures =
+        new sulcraft.qmkraft.core.gesture.NativeGestureRegistry(Map.of());
+
+    public static sulcraft.qmkraft.core.gesture.NativeGestureRegistry nativeGestures() {
+        return nativeGestures;
+    }
+
     private static final
         sulcraft.qmkraft.core.action.ActionRegistry actions =
             new sulcraft.qmkraft.core.action.ActionRegistry();
+
+    private static final
+        sulcraft.qmkraft.core.appearance.OpacityOverride opacity =
+            new sulcraft.qmkraft.core.appearance.OpacityOverride();
+
+    static {
+        actions.register("qmkraft", opacity);
+        actions.register("qmkraft_settings",
+            new sulcraft.qmkraft.core.settings.SettingsActions());
+        actions.register("qmkraft_native",
+            new sulcraft.qmkraft.core.gesture.NativeGestureActions(WidgetRuntime::nativeGestures));
+    }
+
+    public static boolean opacityOverride() {
+        return opacity.enabled();
+    }
 
     public static
         sulcraft.qmkraft.core.action.ActionRegistry actions() {
@@ -96,6 +125,40 @@ public final class WidgetRuntime {
         return widget.sound() != null
             ? widget.sound()
             : actionSounds.get(widget.action());
+    }
+
+    private static final
+        sulcraft.qmkraft.core.input.HudVisibility hud =
+            new sulcraft.qmkraft.core.input.HudVisibility();
+
+    public static sulcraft.qmkraft.core.input.HudVisibility
+        hudVisibility() {
+        return hud;
+    }
+
+    public static boolean isVisible(WidgetDefinition widget) {
+        var policy = sulcraft.qmkraft.core.input.HudVisibility
+            .Policy.valueOf(
+                widget.visibility().toUpperCase(java.util.Locale.ROOT)
+            );
+
+        return hud.visible(
+            policy, null, null,
+            registry.isPressed(widget.id())
+        );
+    }
+
+    private static String resolveVisibility(
+        String widget, String layer, String pack
+    ) {
+        for (String value : new String[] {
+                widget, layer, pack
+        }) {
+            if (value != null && !"inherit".equals(value))
+                return value;
+        }
+
+        return "auto";
     }
 
     private WidgetRuntime() {}
@@ -138,7 +201,10 @@ public final class WidgetRuntime {
     }
 
     private static WidgetDefinition convert(
-        ProfileDefinition.Widget widget
+        ProfileDefinition.Widget widget,
+        sulcraft.qmkraft.core.gesture.GestureTiming defaults,
+        String layerVisibility,
+        String packVisibility
     ) {
         return new WidgetDefinition(
             widget.id(),
@@ -155,7 +221,14 @@ public final class WidgetRuntime {
                 widget.appearance()
             ),
             widget.state(),
-            widget.sound()
+            widget.sound(),
+            widget.gestures() == null ? null
+                : widget.gestures().resolve(defaults),
+            resolveVisibility(
+                widget.visibility(),
+                layerVisibility,
+                packVisibility
+            )
         );
     }
 
@@ -195,19 +268,22 @@ public final class WidgetRuntime {
         private final sulcraft.qmkraft.core.page.PageManager pages;
         private final Map<String, ProfileDefinition.NativeControl>
             nativeControls;
+        private final sulcraft.qmkraft.core.gesture.NativeGestureRegistry nativeGestures;
 
         private PreparedActivation(
             WidgetRegistry registry,
             LayerManager layers,
             sulcraft.qmkraft.core.page.PageManager pages,
             Map<String, ProfileDefinition.NativeControl> nativeControls,
-            Map<String, sulcraft.qmkraft.core.audio.WidgetSound> actionSounds
+            Map<String, sulcraft.qmkraft.core.audio.WidgetSound> actionSounds,
+            sulcraft.qmkraft.core.gesture.NativeGestureRegistry nativeGestures
         ) {
             this.actionSounds = actionSounds;
             this.registry = registry;
             this.layers = layers;
             this.pages = pages;
             this.nativeControls = nativeControls;
+            this.nativeGestures = nativeGestures;
         }
     }
 
@@ -227,7 +303,10 @@ public final class WidgetRuntime {
 
         var nextLayers = new LayerManager(
             layout.widgets().stream()
-                .map(WidgetRuntime::convert)
+                .map(w -> convert(w, profile.gestureDefaults(), null, profile.defaultVisibility()))
+                .toList(),
+            layout.globalWidgets().stream()
+                .map(w -> convert(w, profile.gestureDefaults(), null, profile.defaultVisibility()))
                 .toList()
         );
 
@@ -239,7 +318,7 @@ public final class WidgetRuntime {
                 layer.priority(),
                 Set.copyOf(layer.hide()),
                 layer.widgets().stream()
-                    .map(WidgetRuntime::convert)
+                    .map(w -> convert(w, profile.gestureDefaults(), layer.visibility(), profile.defaultVisibility()))
                     .toList(),
                 lifecycleIds(layer.onEnter()),
                 lifecycleIds(layer.onExit())
@@ -256,12 +335,24 @@ public final class WidgetRuntime {
         var next = new WidgetRegistry();
         next.reconcile(nextLayers.resolve());
 
+        var nativeSpecs = new java.util.LinkedHashMap<String,
+            sulcraft.qmkraft.core.gesture.GestureSpec.Resolved>();
+        layout.nativeControls().forEach((id, control) -> {
+            if (control.gestures() != null) {
+                if (!control.isVisible()) throw new IllegalArgumentException(
+                    "Gestures on hidden native control: " + id);
+                nativeSpecs.put(id, control.gestures().resolve(profile.gestureDefaults()));
+            }
+        });
+        var nextNative = new sulcraft.qmkraft.core.gesture.NativeGestureRegistry(nativeSpecs);
+
         return new PreparedActivation(
             next,
             nextLayers,
             nextPages,
             layout.nativeControls(),
-            profile.actionSounds()
+            profile.actionSounds(),
+            nextNative
         );
     }
 
@@ -269,13 +360,17 @@ public final class WidgetRuntime {
         java.util.Objects.requireNonNull(prepared);
 
         registry.clearClaims();
+        nativeGestures.clear();
 
         layers.exitActions().forEach(actions::execute);
+
+        opacity.reset();
 
         registry = prepared.registry;
         layers = prepared.layers;
         pages = prepared.pages;
         nativeControls = prepared.nativeControls;
+        nativeGestures = prepared.nativeGestures;
         actionSounds = prepared.actionSounds;
 
         layers.transitionActions(

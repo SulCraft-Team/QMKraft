@@ -15,7 +15,21 @@
     "GuiTransitionMixin",
     "MouseAccumulatorAccessor",
     "CrosshairGestureMixin",
-    "CrosshairVisibilityMixin"
+    "CrosshairVisibilityMixin",
+    "NativeClaimAccessor",
+    "TouchStickOutputMixin",
+    "TouchStickRenderMixin",
+    "TouchCameraOutputMixin",
+    "TouchJumpOutputMixin",
+    "DualInputDebugMixin",
+    "TouchHotbarOutputMixin",
+    "TouchInventoryOutputMixin",
+    "NativeWorldOutputMixin",
+    "TouchVirtualMouseMixin",
+    "TouchCursorMixin",
+    "TouchMouseHintMixin",
+    "TouchGuiHintMixin",
+    "TouchSyntheticMouseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,10 +1,10 @@
 {
   "packFormat": 1,
-  "id": "sulcraft-vanilla-plus-polished",
-  "name": "SulCraft Vanilla Plus - Polished",
-  "description": "Gameplay pages based on the original SulCraft touchscreen layout. Experimental QMKraft 0.0.23 inputpack.",
+  "id": "sulcraft-vanilla-plus-native-gestures",
+  "name": "SulCraft Vanilla Plus - Native Gestures",
+  "description": "Adaptive gestures, Smart Eating HUD controls and revised gameplay layout.",
   "authors": [
     "SulCraft Team"
   ],
-  "version": "0.0.24-test4"
+  "version": "0.0.26-native-gestures"
 }

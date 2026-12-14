@@ -1,6 +1,8 @@
 package sulcraft.qmkraft.core;
 
 import java.util.*;
+import sulcraft.qmkraft.core.gesture.GestureSpec;
+import sulcraft.qmkraft.core.gesture.GestureSequence;
 
 public final class WidgetRegistry {
     private final Map<String, WidgetDefinition> widgets =
@@ -15,19 +17,73 @@ public final class WidgetRegistry {
     private final Set<String> toggled = new HashSet<>();
     private final Set<String> pendingHolds = new HashSet<>();
 
+    private final Map<String, GestureSequence> sequences =
+        new HashMap<>();
+
+    private final Set<String> gestureLocks = new HashSet<>();
+
+    public record GestureEvent(
+        WidgetDefinition widget,
+        GestureSpec.Target target
+    ) {}
+
+    private final List<GestureEvent> gestureEvents =
+        new ArrayList<>();
+
+    private void applyGesture(
+        String id, GestureSpec.Pattern pattern
+    ) {
+        if (pattern == null) return;
+
+        var widget = widgets.get(id);
+        if (widget == null) return;
+
+        switch (pattern.effect()) {
+            case "lock" -> gestureLocks.add(id);
+            case "unlock" -> {
+                gestureLocks.remove(id);
+                pendingHolds.remove(id);
+            }
+            case "toggle_lock" -> {
+                if (!gestureLocks.remove(id)) {
+                    gestureLocks.add(id);
+                } else {
+                    pendingHolds.remove(id);
+                }
+            }
+            case "trigger" -> gestureEvents.add(
+                new GestureEvent(widget, pattern.action())
+            );
+        }
+
+        acknowledge(id);
+    }
+
+    public List<GestureEvent> drainGestureEvents() {
+        var events = List.copyOf(gestureEvents);
+        gestureEvents.clear();
+        return events;
+    }
+
+    public boolean isCurrent(WidgetDefinition widget) {
+        return Objects.equals(widgets.get(widget.id()), widget);
+    }
+
     private final Map<String, Long> pulses =
         new HashMap<>();
 
     public boolean isFunctionallyActive(String widgetId) {
         var widget = widgets.get(widgetId);
 
-        if (widget == null || !widget.isBindingAction())
+        if (widget == null || !widget.isBindingAction()
+                || widget.suppressPrimary())
             return false;
 
         return switch (widget.mode()) {
             case "toggle" -> toggled.contains(widgetId);
             case "hold" -> isPressed(widgetId)
-                || pendingHolds.contains(widgetId);
+                || pendingHolds.contains(widgetId)
+                || gestureLocks.contains(widgetId);
             default -> false;
         };
     }
@@ -61,6 +117,7 @@ public final class WidgetRegistry {
     public boolean isActive(String widgetId) {
         return isPressed(widgetId)
             || toggled.contains(widgetId)
+            || gestureLocks.contains(widgetId)
             || pendingHolds.contains(widgetId);
     }
 
@@ -69,12 +126,14 @@ public final class WidgetRegistry {
 
         for (var widget : widgets.values()) {
             if (!widget.isBindingAction()
+                    || widget.suppressPrimary()
                     || !widget.action().equals(bindingId))
                 continue;
 
             if ("hold".equals(widget.mode())) {
                 boolean pending = pendingHolds.remove(widget.id());
-                active |= isPressed(widget.id()) || pending;
+                active |= isPressed(widget.id()) || pending
+                    || gestureLocks.contains(widget.id());
             }
 
             if ("toggle".equals(widget.mode())) {
@@ -114,6 +173,12 @@ public final class WidgetRegistry {
             return true;
         });
 
+        sequences.keySet().removeAll(changed);
+        gestureLocks.removeAll(changed);
+        gestureEvents.removeIf(
+            event -> changed.contains(event.widget().id())
+        );
+
         toggled.removeAll(changed);
         pendingHolds.removeAll(changed);
         pulses.keySet().removeAll(changed);
@@ -148,7 +213,19 @@ public final class WidgetRegistry {
 
         var widget = widgets.get(widgetId);
 
-        if (!widget.isBindingAction()) {
+        if (widget.gestures() != null) {
+            long now = System.nanoTime();
+
+            var sequence = sequences.computeIfAbsent(
+                widgetId,
+                id -> new GestureSequence(widget.gestures())
+            );
+
+            applyGesture(widgetId, sequence.advance(now));
+            sequence.press(now, gestureLocks.contains(widgetId));
+        }
+
+        if (!widget.isBindingAction() || widget.suppressPrimary()) {
             return true;
         }
 
@@ -173,7 +250,26 @@ public final class WidgetRegistry {
     }
 
     public void retainFingers(Set<FingerIdentity> down) {
+        long now = System.nanoTime();
+
+        for (var claim : claims.entrySet()) {
+            if (!down.contains(claim.getKey())) {
+                String id = claim.getValue();
+                var sequence = sequences.get(id);
+
+                if (sequence != null) {
+                    applyGesture(id, sequence.release(now));
+                }
+            }
+        }
+
         claims.keySet().retainAll(down);
+
+        for (var entry : sequences.entrySet()) {
+            applyGesture(
+                entry.getKey(), entry.getValue().advance(now)
+            );
+        }
         consumed.retainAll(down);
     }
 
@@ -184,6 +280,10 @@ public final class WidgetRegistry {
     public void clearClaims() {
         claims.clear();
         consumed.clear();
+        sequences.clear();
+        gestureLocks.clear();
+        gestureEvents.clear();
+
         toggled.clear();
         pendingHolds.clear();
         pulses.clear();

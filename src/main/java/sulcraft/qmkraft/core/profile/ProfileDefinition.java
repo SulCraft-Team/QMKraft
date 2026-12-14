@@ -8,8 +8,17 @@ public record ProfileDefinition(
     String id,
     String name,
     Map<String, Layout> layouts,
-    Map<String, sulcraft.qmkraft.core.audio.WidgetSound> actionSounds
+    Map<String, sulcraft.qmkraft.core.audio.WidgetSound> actionSounds,
+    sulcraft.qmkraft.core.gesture.GestureTiming gestureDefaults,
+    String defaultVisibility
 ) {
+    public ProfileDefinition(
+        int schemaVersion, String id, String name,
+        Map<String, Layout> layouts,
+        Map<String, sulcraft.qmkraft.core.audio.WidgetSound> actionSounds
+    ) {
+        this(schemaVersion, id, name, layouts, actionSounds, null);
+    }
     public ProfileDefinition(
         int schemaVersion, String id, String name,
         Map<String, Layout> layouts
@@ -17,7 +26,25 @@ public record ProfileDefinition(
         this(schemaVersion, id, name, layouts, Map.of());
     }
 
+    public ProfileDefinition(
+        int schemaVersion, String id, String name,
+        Map<String, Layout> layouts,
+        Map<String, sulcraft.qmkraft.core.audio.WidgetSound> actionSounds,
+        sulcraft.qmkraft.core.gesture.GestureTiming gestureDefaults
+    ) {
+        this(schemaVersion, id, name, layouts,
+             actionSounds, gestureDefaults, null);
+    }
+
     public ProfileDefinition {
+        defaultVisibility = normalizeVisibility(
+            defaultVisibility, "auto"
+        );
+
+        sulcraft.qmkraft.core.gesture.GestureTiming.resolve(
+            gestureDefaults, null, null
+        );
+
         actionSounds = actionSounds == null
             ? Map.of() : Map.copyOf(actionSounds);
 
@@ -35,12 +62,37 @@ public record ProfileDefinition(
         }
     }
 
+    private static String normalizeVisibility(
+        String value, String fallback
+    ) {
+        if (value == null) return fallback;
+
+        return switch (value) {
+            case "inherit", "auto", "always", "hidden" ->
+                value;
+
+            default -> throw new IllegalArgumentException(
+                "Invalid visibility policy: " + value
+            );
+        };
+    }
+
     public record Layout(
         List<Widget> widgets,
         Map<String, NativeControl> nativeControls,
         Map<String, Layer> layers,
-        Map<String, List<String>> pages
+        Map<String, List<String>> pages,
+        List<Widget> globalWidgets
     ) {
+        public Layout(
+            List<Widget> widgets,
+            Map<String, NativeControl> nativeControls,
+            Map<String, Layer> layers,
+            Map<String, List<String>> pages
+        ) {
+            this(widgets, nativeControls, layers, pages, List.of());
+        }
+
         public Layout(
             List<Widget> widgets,
             Map<String, NativeControl> nativeControls,
@@ -50,6 +102,9 @@ public record ProfileDefinition(
         }
 
         public Layout {
+            globalWidgets = globalWidgets == null
+                ? List.of() : List.copyOf(globalWidgets);
+
             if (pages == null) {
                 pages = Map.of();
             } else {
@@ -89,14 +144,28 @@ public record ProfileDefinition(
         List<String> hide,
         List<Widget> widgets,
         List<Action> onEnter,
-        List<Action> onExit
+        List<Action> onExit,
+        String visibility
     ) {
         public Layer(int priority, List<String> hide,
                      List<Widget> widgets) {
             this(priority, hide, widgets, List.of(), List.of());
         }
 
+        public Layer(
+            int priority, List<String> hide,
+            List<Widget> widgets,
+            List<Action> onEnter, List<Action> onExit
+        ) {
+            this(priority, hide, widgets,
+                 onEnter, onExit, null);
+        }
+
         public Layer {
+            visibility = normalizeVisibility(
+                visibility, "inherit"
+            );
+
             onEnter = onEnter == null
                 ? List.of() : List.copyOf(onEnter);
 
@@ -117,8 +186,12 @@ public record ProfileDefinition(
         Float x,
         Float y,
         Float size,
-        Boolean visible
+        Boolean visible,
+        sulcraft.qmkraft.core.gesture.GestureSpec gestures
     ) {
+        public NativeControl(Float x, Float y, Float size, Boolean visible) {
+            this(x, y, size, visible, null);
+        }
         public boolean isVisible() {
             return visible == null || visible;
         }
@@ -131,8 +204,19 @@ public record ProfileDefinition(
         Appearance appearance,
         Action action,
         String state,
-        sulcraft.qmkraft.core.audio.WidgetSound sound
+        sulcraft.qmkraft.core.audio.WidgetSound sound,
+        sulcraft.qmkraft.core.gesture.GestureSpec gestures,
+        String visibility
     ) {
+        public Widget(
+            String id, String type, Position position,
+            Appearance appearance, Action action, String state,
+            sulcraft.qmkraft.core.audio.WidgetSound sound
+        ) {
+            this(id, type, position, appearance, action,
+                 state, sound, null);
+        }
+
         public Widget(
             String id, String type, Position position,
             Appearance appearance, Action action, String state
@@ -147,7 +231,21 @@ public record ProfileDefinition(
             this(id, type, position, appearance, action, null);
         }
 
+        public Widget(
+            String id, String type, Position position,
+            Appearance appearance, Action action, String state,
+            sulcraft.qmkraft.core.audio.WidgetSound sound,
+            sulcraft.qmkraft.core.gesture.GestureSpec gestures
+        ) {
+            this(id, type, position, appearance,
+                 action, state, sound, gestures, null);
+        }
+
         public Widget {
+            visibility = normalizeVisibility(
+                visibility, "inherit"
+            );
+
             if (state != null &&
                     (state.length() > 256 ||
                      !state.matches("[a-z0-9_.-]+:[a-z0-9/._-]+"))) {

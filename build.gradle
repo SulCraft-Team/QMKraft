@@ -66,3 +66,16 @@ tasks.named('test') {
 tasks.named('check') {
     dependsOn tasks.named('inputPackSmokeTest')
 }
+
+
+tasks.register('inputSettingsSmokeTest', JavaExec) {
+    group = 'verification'
+    description = 'Tests QMKraft input settings and JVM locks'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'sulcraft.qmkraft.InputSettingsSmokeTest'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('inputSettingsSmokeTest')
+}

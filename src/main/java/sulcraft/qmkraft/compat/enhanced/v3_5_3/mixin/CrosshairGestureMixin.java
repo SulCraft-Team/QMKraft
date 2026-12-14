@@ -2,13 +2,18 @@ package sulcraft.qmkraft.compat.enhanced.v3_5_3.mixin;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionHand;
+import sulcraft.qmkraft.compat.minecraft.v26_3.gesture.FoodEligibility;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sulcraft.qmkraft.core.gesture.GesturePolicy;
+import sulcraft.qmkraft.core.gesture.MiningGesture;
 import sulcraft.qmkraft.compat.minecraft.v26_3.gesture.HeldItemClassifier;
+import sulcraft.qmkraft.core.settings.InputSettings;
+import sulcraft.qmkraft.core.settings.InputSettings.Option;
 import dev.isxander.controlify.touch.TouchPad;
 import dev.isxander.controlify.touch.TouchTap;
 import net.minecraft.client.player.LocalPlayer;
@@ -26,22 +31,37 @@ public abstract class CrosshairGestureMixin {
     @Final
     private static int ATTACK;
 
+    @Shadow
+    @Final
+    private static int USE;
+
     @Unique
     private static GesturePolicy.Mode sul$gestureMode;
 
     @Unique
+    private static InteractionHand sul$foodHand;
+
+    @Unique
+    private static boolean sul$foodHold;
+
+    @Unique
+    private static void sul$select(LocalPlayer player) {
+        var selection = HeldItemClassifier.select(player);
+        sul$gestureMode = selection.mode();
+        sul$foodHand = selection.foodHand();
+    }
+
+    @Unique
     private static boolean sul$adaptiveEnabled() {
         return sul$enabled()
-            && Boolean.parseBoolean(
-                System.getProperty(
-                    "qmkraft.adaptiveGestures", "true"
-                )
-            );
+            && InputSettings.current().get(Option.ADAPTIVE);
     }
 
     @Inject(method = "land", at = @At("RETURN"))
     private static void sul$chooseGesture(CallbackInfo ci) {
         sul$gestureMode = null;
+        sul$foodHand = null;
+        sul$foodHold = false;
 
         if (!sul$adaptiveEnabled()) {
             return;
@@ -50,9 +70,9 @@ public abstract class CrosshairGestureMixin {
         LocalPlayer player = Minecraft.getInstance().player;
 
         if (player != null) {
-            sul$gestureMode = HeldItemClassifier.resolve(player);
+            sul$select(player);
 
-            if (Boolean.getBoolean("qmkraft.gestureTrace")) {
+            if (InputSettings.current().get(Option.TRACE)) {
                 System.out.println(
                     "[QMKraft] Gesture: " + sul$gestureMode
                     + " main=" + player.getMainHandItem()
@@ -73,6 +93,9 @@ public abstract class CrosshairGestureMixin {
         CallbackInfoReturnable<Boolean> cir
     ) {
         if (sul$adaptiveEnabled() && sul$gestureMode != null) {
+            // Re-evaluate at the actual hold threshold, not just finger-down.
+            sul$select(player);
+            sul$foodHold = sul$foodHand != null;
             cir.setReturnValue(
                 sul$gestureMode == GesturePolicy.Mode.HOLD_USE
             );
@@ -88,10 +111,34 @@ public abstract class CrosshairGestureMixin {
         index = 0
     )
     private static int sul$adaptiveTap(int originalAxis) {
+        if (sul$adaptiveEnabled()) {
+            var mc = Minecraft.getInstance();
+
+            var preference =
+                sulcraft.qmkraft.compat.minecraft.v26_3
+                    .gesture.TargetInteractionPolicy.tap(
+                        mc.player, mc.hitResult
+                    );
+
+            switch (preference) {
+                case USE:
+                    return USE;
+
+                case ATTACK:
+                    return ATTACK;
+
+                default:
+                    break;
+            }
+        }
+
+
         if (sul$adaptiveEnabled()
-                && sul$gestureMode == GesturePolicy.Mode.HOLD_USE) {
+                && sul$gestureMode == GesturePolicy.Mode.HOLD_USE
+                && sul$foodHand == null) {
             return ATTACK;
         }
+        // Food does not remap a tap: preserve Enhanced's native target action.
 
         return originalAxis;
     }
@@ -102,8 +149,102 @@ public abstract class CrosshairGestureMixin {
     )
     private static void sul$clearGesture(CallbackInfo ci) {
         sul$gestureMode = null;
+        sul$foodHand = null;
+        sul$foodHold = false;
+        if (!sulcraft.qmkraft.compat.minecraft.v26_3
+                .input.NativeWorldGestureRuntime.live()) {
+            MiningGesture.end();
+        }
     }
 
+    @Inject(method = "update", at = @At("RETURN"))
+    private static void sul$observeMining(CallbackInfo ci) {
+        if (sulcraft.qmkraft.compat.minecraft.v26_3
+                .input.NativeWorldGestureRuntime.live()) {
+            return;
+        }
+
+        boolean mining = false;
+        if (sul$enabled() && sul$phaseField != null && sul$fingerField != null) {
+            try {
+                mining = sul$fingerField.get(null) != null
+                    && sul$phaseField.get(null) instanceof Enum<?> phase
+                    && phase.name().equals("BREAK");
+            } catch (IllegalAccessException ignored) { }
+        }
+        MiningGesture.update(mining);
+    }
+
+    @Inject(
+        method = "trigger",
+        at = @At("RETURN"),
+        cancellable = true
+    )
+    private static void qmkraft$routeNativeTrigger(
+        int axis,
+        CallbackInfoReturnable<Boolean> cir
+    ) {
+        if (axis != USE && axis != ATTACK)
+            return;
+
+        if (sulcraft.qmkraft.compat.minecraft.v26_3
+                .input.NativeWorldGestureRuntime.live()) {
+            cir.setReturnValue(false);
+            return;
+        }
+
+
+        var mc = Minecraft.getInstance();
+
+        if (mc.player == null
+                || mc.gui.screen() != null
+                || !mc.isWindowActive()) {
+
+            sulcraft.qmkraft.compat.minecraft.v26_3
+                .input.NativeWorldActions.clear();
+
+            cir.setReturnValue(false);
+            return;
+        }
+
+        boolean down = cir.getReturnValue();
+
+        if (axis == USE
+                && down
+                && sul$adaptiveEnabled()
+                && sul$foodHold
+                && sul$foodHand != null) {
+
+            var player = mc.player;
+
+            boolean ongoing =
+                player.isUsingItem()
+                && player.getUsedItemHand() == sul$foodHand
+                && player.getUseItem().get(
+                    net.minecraft.core.component.DataComponents.FOOD
+                ) != null;
+
+            if (!ongoing) {
+                down = FoodEligibility.canUseFoodGesture(
+                    player,
+                    player.getItemInHand(sul$foodHand)
+                );
+            }
+        }
+
+        if (axis == ATTACK && MiningGesture.suspended()) {
+            down = false;
+        }
+
+        sulcraft.qmkraft.compat.minecraft.v26_3
+            .input.NativeWorldActions.setDown(
+                axis == USE ? "key.use" : "key.attack",
+                down
+            );
+
+        // Prevent duplicate virtual controller output.
+        cir.setReturnValue(false);
+    }
 
     @org.spongepowered.asm.mixin.Shadow
     private static float fingerX;
@@ -145,6 +286,7 @@ public abstract class CrosshairGestureMixin {
         CallbackInfoReturnable<float[]> cir
     ) {
         if (!sul$enabled()
+                || !InputSettings.current().get(Option.MINING_DRAG)
                 || cir.getReturnValue() != null
                 || sul$phaseField == null
                 || sul$fingerField == null) {
@@ -170,7 +312,7 @@ public abstract class CrosshairGestureMixin {
     }
 
     private static boolean sul$enabled() {
-        return (Boolean.getBoolean("qmkraft.crosshairGestures") || Boolean.getBoolean("sultouch.crosshairGestures"))
+        return InputSettings.current().get(Option.CROSSHAIR)
             && TouchPad.tapMode();
     }
 
@@ -198,10 +340,56 @@ public abstract class CrosshairGestureMixin {
         float partialTicks, float x, float y,
         CallbackInfoReturnable<HitResult> cir
     ) {
-        if (sul$enabled()) {
-            cir.setReturnValue(
-                player.raycastHitResult(partialTicks, camera)
-            );
+        cir.setReturnValue(
+            sulcraft.qmkraft.compat.minecraft.v26_3
+                .input.NativeTargeting.resolve(
+                    player, camera, partialTicks, x, y,
+                    sul$enabled()
+                        ? sulcraft.qmkraft.compat.minecraft.v26_3
+                            .input.NativeTargeting.Mode.CROSSHAIR
+                        : sulcraft.qmkraft.compat.minecraft.v26_3
+                            .input.NativeTargeting.Mode.DIRECT
+                )
+        );
+    }
+
+    @Inject(method = "press", at = @At("TAIL"))
+    private static void qmkraft$nativeWorldTap(
+        int axis, long now, float x, float y,
+        CallbackInfo ci
+    ) {
+        if (sulcraft.qmkraft.compat.minecraft.v26_3
+                .input.NativeWorldGestureRuntime.live()) {
+            return;
         }
+
+        var mc = Minecraft.getInstance();
+
+        if (mc.player == null
+                || mc.gui.screen() != null
+                || !mc.isWindowActive())
+            return;
+
+        String key = axis == USE
+            ? "key.use"
+            : axis == ATTACK ? "key.attack" : null;
+
+        if (key != null) {
+            sulcraft.qmkraft.compat.minecraft.v26_3
+                .input.NativeWorldActions.tap(key);
+        }
+    }
+
+    @Inject(method = "letGo", at = @At("HEAD"))
+    private static void qmkraft$clearNativeWorldActions(
+        CallbackInfo ci
+    ) {
+        if (sulcraft.qmkraft.compat.minecraft.v26_3
+                .input.NativeWorldGestureRuntime.live()) {
+            return;
+        }
+
+        sulcraft.qmkraft.compat.minecraft.v26_3
+            .input.NativeWorldActions.clear();
     }
 }

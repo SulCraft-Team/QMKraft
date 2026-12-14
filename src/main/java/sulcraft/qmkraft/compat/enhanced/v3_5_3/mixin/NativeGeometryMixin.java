@@ -75,6 +75,15 @@ public abstract class NativeGeometryMixin {
         String id = ((NativeButtonAccessor) button)
             .sulbuttons$name();
 
+        // QMKraft owns jump rendering and touch handling.
+        if ("jump".equals(id)
+                || "chat".equals(id)
+                || "pause".equals(id)
+                || "sneak".equals(id)) {
+            cir.setReturnValue(false);
+            return;
+        }
+
         var control = WidgetRuntime.nativeControl(id);
 
         if (control != null && !control.isVisible()) {

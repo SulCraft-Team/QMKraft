@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "sulcraft-vanilla-plus-polished",
-  "name": "SulCraft Vanilla Plus - Polished",
+  "id": "sulcraft-vanilla-plus-native-gestures",
+  "name": "SulCraft Vanilla Plus - Native Gestures",
   "layouts": {
     "gameplay": {
       "widgets": [
@@ -10,14 +10,14 @@
           "type": "button",
           "position": {
             "anchor": "top_left",
-            "x": 0.85,
-            "y": 0.01
+            "x": 0.831,
+            "y": 0.065
           },
           "appearance": {
             "label": "",
             "shape": "rectangle",
-            "width": 0.22,
-            "height": 0.22,
+            "width": 0.25,
+            "height": 0.25,
             "opacity": 0.25,
             "pulse": {
               "durationMs": 300,
@@ -39,7 +39,7 @@
             "y": 0.045
           },
           "appearance": {
-            "label": "F5",
+            "label": "Cam",
             "shape": "rectangle",
             "width": 0.068,
             "height": 0.05,
@@ -336,31 +336,6 @@
           "state": "tweakeroo:feature/fast_block_placement"
         },
         {
-          "id": "elytra_swap",
-          "type": "button",
-          "position": {
-            "anchor": "top_left",
-            "x": 0.156,
-            "y": 0.103
-          },
-          "appearance": {
-            "label": "Elytra",
-            "shape": "rectangle",
-            "width": 0.068,
-            "height": 0.05,
-            "opacity": 0.25,
-            "pulse": {
-              "durationMs": 300,
-              "opacity": 1.0
-            }
-          },
-          "action": {
-            "type": "binding",
-            "id": "controlify_modded:key.malilib.external.747765616b65726f6f2e73776170456c797472614368657374706c617465",
-            "mode": "tap"
-          }
-        },
-        {
           "id": "pick_block",
           "type": "button",
           "position": {
@@ -566,14 +541,203 @@
             "pitch": 1.0,
             "volume": 0.8
           }
+        },
+        {
+          "id": "ptt",
+          "type": "button",
+          "position": {
+            "anchor": "top_left",
+            "x": 0.156,
+            "y": 0.103
+          },
+          "appearance": {
+            "label": "PTT",
+            "shape": "rectangle",
+            "width": 0.068,
+            "height": 0.05,
+            "opacity": 0.25,
+            "pressed": {
+              "opacity": 1.0
+            }
+          },
+          "action": {
+            "type": "binding",
+            "id": "voicechat:ptt_hold",
+            "mode": "hold"
+          }
+        },
+        {
+          "id": "sprint",
+          "type": "button",
+          "position": {
+            "anchor": "top_left",
+            "x": 0.156,
+            "y": 0.161
+          },
+          "appearance": {
+            "label": "Sprint",
+            "shape": "rectangle",
+            "width": 0.068,
+            "height": 0.05,
+            "opacity": 0.25,
+            "pressed": {
+              "opacity": 1.0
+            }
+          },
+          "action": {
+            "type": "binding",
+            "id": "controlify:sprint",
+            "mode": "hold"
+          }
+        },
+        {
+          "id": "quick_waypoint",
+          "type": "button",
+          "position": {
+            "anchor": "top_left",
+            "x": 0.203,
+            "y": 0.219
+          },
+          "appearance": {
+            "label": "WP",
+            "shape": "rectangle",
+            "width": 0.068,
+            "height": 0.05,
+            "opacity": 0.25,
+            "pressed": {
+              "opacity": 1.0
+            }
+          },
+          "action": {
+            "type": "binding",
+            "id": "controlify_modded:gui.xaero_instant_waypoint",
+            "mode": "tap"
+          },
+          "sound": {
+            "id": "minecraft:ui.button.click",
+            "pitch": 1.0,
+            "volume": 0.8
+          }
+        },
+        {
+          "id": "sneak_toggle",
+          "type": "button",
+          "position": {
+            "anchor": "top_left",
+            "x": 0.203,
+            "y": 0.161
+          },
+          "appearance": {
+            "label": "Sneak",
+            "shape": "rectangle",
+            "width": 0.068,
+            "height": 0.05,
+            "opacity": 0.25,
+            "pressed": {
+              "opacity": 1.0
+            },
+            "active": {
+              "label": "SNK ON",
+              "opacity": 1.0
+            }
+          },
+          "action": {
+            "type": "provider",
+            "id": "qmkraft_native:sneak",
+            "mode": "tap"
+          }
+        },
+        {
+          "id": "auto_eat",
+          "type": "button",
+          "position": {
+            "anchor": "top_left",
+            "x": 0.1080081,
+            "y": 0.335
+          },
+          "appearance": {
+            "label": "Auto OFF",
+            "shape": "rectangle",
+            "width": 0.135,
+            "height": 0.05,
+            "opacity": 0.25,
+            "pressed": {
+              "opacity": 1.0
+            },
+            "active": {
+              "label": "Auto ON",
+              "opacity": 0.25
+            },
+            "unavailable": {
+              "label": "Locked",
+              "opacity": 0.4
+            }
+          },
+          "action": {
+            "type": "provider",
+            "id": "qmkraft_settings:auto_eat",
+            "mode": "tap"
+          },
+          "sound": {
+            "id": "minecraft:ui.button.click",
+            "pitch": 1.0,
+            "volume": 0.8
+          }
+        },
+        {
+          "id": "smart_eating",
+          "type": "button",
+          "position": {
+            "anchor": "top_left",
+            "x": 0.015,
+            "y": 0.335
+          },
+          "appearance": {
+            "label": "Smart OFF",
+            "shape": "rectangle",
+            "width": 0.135,
+            "height": 0.05,
+            "opacity": 0.65,
+            "pressed": {
+              "opacity": 1.0
+            },
+            "active": {
+              "label": "Smart ON",
+              "opacity": 0.65
+            },
+            "unavailable": {
+              "label": "Smart locked",
+              "opacity": 0.65
+            }
+          },
+          "action": {
+            "type": "provider",
+            "id": "qmkraft_settings:smart_eating",
+            "mode": "tap"
+          },
+          "sound": {
+            "id": "minecraft:ui.button.click",
+            "pitch": 1.0,
+            "volume": 0.8
+          }
         }
       ],
       "nativeControls": {
         "sneak": {
           "x": 0.897,
-          "y": 0.627,
+          "y": 0.715,
           "size": 0.11,
-          "visible": true
+          "visible": true,
+          "gestures": {
+            "suppressPrimary": false,
+            "patterns": [
+              {
+                "sequence": "..",
+                "when": "any",
+                "effect": "toggle_lock"
+              }
+            ]
+          }
         },
         "pause": {
           "x": 0.35,
@@ -585,13 +749,13 @@
           "x": 0.77,
           "y": 0.035,
           "size": 0.1,
-          "visible": true
+          "visible": false
         },
         "attack": {
           "x": 0.7,
           "y": 0.035,
           "size": 0.1,
-          "visible": true
+          "visible": false
         },
         "chat": {
           "x": 0.3,
@@ -613,7 +777,7 @@
         },
         "jump": {
           "x": 0.897,
-          "y": 0.464,
+          "y": 0.55,
           "size": 0.11,
           "visible": true
         }
@@ -634,7 +798,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -642,7 +805,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -940,6 +1109,32 @@
                 "pitch": 1.0,
                 "volume": 0.8
               }
+            },
+            {
+              "id": "open_keybinds",
+              "type": "button",
+              "position": {
+                "anchor": "top_left",
+                "x": 0.109,
+                "y": 0.161
+              },
+              "appearance": {
+                "label": "Keybinds",
+                "shape": "rectangle",
+                "width": 0.08,
+                "height": 0.05,
+                "opacity": 0.65
+              },
+              "action": {
+                "type": "page",
+                "id": "mods/keybinds",
+                "mode": "tap"
+              },
+              "sound": {
+                "id": "minecraft:ui.button.click",
+                "pitch": 1.0,
+                "volume": 0.8
+              }
             }
           ],
           "onEnter": [],
@@ -960,7 +1155,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -968,7 +1162,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -1140,7 +1340,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -1148,7 +1347,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -1822,7 +2027,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -1830,7 +2034,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -2097,7 +2307,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -2105,7 +2314,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -2646,7 +2861,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -2654,7 +2868,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -2856,7 +3076,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -2864,7 +3083,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -3026,7 +3251,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -3034,7 +3258,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -3171,7 +3401,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -3179,7 +3408,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -3391,7 +3626,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -3399,7 +3633,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -3571,7 +3811,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -3579,7 +3818,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -4266,7 +4511,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -4274,7 +4518,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -4561,7 +4811,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -4569,7 +4818,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -4831,7 +5086,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -4839,7 +5093,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -5176,7 +5436,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -5184,7 +5443,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -5396,7 +5661,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -5404,7 +5668,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -5641,7 +5911,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -5649,7 +5918,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -5836,7 +6111,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -5844,7 +6118,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -5981,7 +6261,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -5989,7 +6268,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -6326,7 +6611,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -6334,7 +6618,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -6536,7 +6826,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -6544,7 +6833,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -6706,7 +7001,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -6714,7 +7008,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -6876,7 +7176,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -6884,7 +7183,13 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -7046,7 +7351,6 @@
             "rotation",
             "offset",
             "fast_place",
-            "elytra_swap",
             "pick_block",
             "drop_item",
             "resource_area",
@@ -7054,7 +7358,124 @@
             "eb_redo",
             "eb_radial",
             "debug_radial",
-            "mods"
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
+          ],
+          "widgets": [
+            {
+              "id": "nav_home",
+              "type": "button",
+              "position": {
+                "anchor": "top_left",
+                "x": 0.015,
+                "y": 0.045
+              },
+              "appearance": {
+                "label": "Home",
+                "shape": "rectangle",
+                "width": 0.068,
+                "height": 0.05,
+                "opacity": 0.65
+              },
+              "action": {
+                "type": "page",
+                "id": "home",
+                "mode": "tap"
+              },
+              "sound": {
+                "id": "minecraft:ui.button.click",
+                "pitch": 1.0,
+                "volume": 0.8
+              }
+            },
+            {
+              "id": "nav_up",
+              "type": "button",
+              "position": {
+                "anchor": "top_left",
+                "x": 0.062,
+                "y": 0.045
+              },
+              "appearance": {
+                "label": "Up",
+                "shape": "rectangle",
+                "width": 0.068,
+                "height": 0.05,
+                "opacity": 0.65
+              },
+              "action": {
+                "type": "page",
+                "id": "@parent",
+                "mode": "tap"
+              },
+              "sound": {
+                "id": "minecraft:ui.button.click",
+                "pitch": 1.0,
+                "volume": 0.8
+              }
+            },
+            {
+              "id": "nav_back",
+              "type": "button",
+              "position": {
+                "anchor": "top_left",
+                "x": 0.109,
+                "y": 0.045
+              },
+              "appearance": {
+                "label": "Back",
+                "shape": "rectangle",
+                "width": 0.068,
+                "height": 0.05,
+                "opacity": 0.65
+              },
+              "action": {
+                "type": "page",
+                "id": "@back",
+                "mode": "tap"
+              },
+              "sound": {
+                "id": "minecraft:ui.button.click",
+                "pitch": 1.0,
+                "volume": 0.8
+              }
+            }
+          ]
+        },
+        "page_keybinds": {
+          "priority": 100,
+          "hide": [
+            "perspective",
+            "zoom",
+            "chesttracker",
+            "resources",
+            "swap",
+            "excavate",
+            "cycle_shape",
+            "face_into",
+            "reverse",
+            "rotation",
+            "offset",
+            "fast_place",
+            "pick_block",
+            "drop_item",
+            "resource_area",
+            "eb_undo",
+            "eb_redo",
+            "eb_radial",
+            "debug_radial",
+            "mods",
+            "auto_eat",
+            "ptt",
+            "quick_waypoint",
+            "sneak_toggle",
+            "sprint",
+            "smart_eating"
           ],
           "widgets": [
             {
@@ -7211,8 +7632,123 @@
         ],
         "mods/configs": [
           "page_configs"
+        ],
+        "mods/keybinds": [
+          "page_keybinds"
         ]
-      }
+      },
+      "globalWidgets": [
+        {
+          "id": "global_opacity",
+          "type": "button",
+          "position": {
+            "anchor": "top_left",
+            "x": 0.7357693,
+            "y": 0.065
+          },
+          "appearance": {
+            "label": "100%",
+            "shape": "rectangle",
+            "width": 0.14,
+            "height": 0.05,
+            "opacity": 1.0,
+            "pressed": {
+              "opacity": 1.0
+            },
+            "active": {
+              "label": "Auto",
+              "opacity": 1.0
+            }
+          },
+          "action": {
+            "type": "provider",
+            "id": "qmkraft:opacity_override",
+            "mode": "tap"
+          },
+          "sound": {
+            "id": "minecraft:ui.button.click",
+            "pitch": 1.0,
+            "volume": 0.8
+          }
+        },
+        {
+          "id": "fallback_attack",
+          "type": "button",
+          "position": {
+            "anchor": "top_left",
+            "x": 0.8744423,
+            "y": 0.505
+          },
+          "appearance": {
+            "label": "ATK",
+            "shape": "rectangle",
+            "width": 0.09,
+            "height": 0.038,
+            "opacity": 0.25,
+            "pressed": {
+              "opacity": 1.0
+            }
+          },
+          "action": {
+            "type": "binding",
+            "id": "controlify:attack",
+            "mode": "hold"
+          }
+        },
+        {
+          "id": "fallback_use",
+          "type": "button",
+          "position": {
+            "anchor": "top_left",
+            "x": 0.9324478,
+            "y": 0.505
+          },
+          "appearance": {
+            "label": "USE",
+            "shape": "rectangle",
+            "width": 0.09,
+            "height": 0.038,
+            "opacity": 0.25,
+            "pressed": {
+              "opacity": 1.0
+            }
+          },
+          "action": {
+            "type": "binding",
+            "id": "controlify:use",
+            "mode": "hold"
+          }
+        },
+        {
+          "id": "global_rt_hud",
+          "type": "button",
+          "position": {
+            "anchor": "top_left",
+            "x": 0.7486594,
+            "y": 0.12
+          },
+          "appearance": {
+            "label": "RT HUD",
+            "shape": "rectangle",
+            "width": 0.12,
+            "height": 0.05,
+            "opacity": 0.65,
+            "pressed": {
+              "opacity": 1.0
+            }
+          },
+          "action": {
+            "type": "binding",
+            "id": "controlify_modded:key.resourcetracker.toggle_hud",
+            "mode": "tap"
+          },
+          "sound": {
+            "id": "minecraft:ui.button.click",
+            "pitch": 1.0,
+            "volume": 0.8
+          }
+        }
+      ]
     }
   },
   "actionSounds": {

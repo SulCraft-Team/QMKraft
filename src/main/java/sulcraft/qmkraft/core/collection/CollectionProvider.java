@@ -6,4 +6,10 @@ import sulcraft.qmkraft.core.WidgetDefinition;
 public interface CollectionProvider {
     List<WidgetDefinition> widgets();
     default void reset() {}
+
+    default boolean handlesNavigation(String target) {
+        return false;
+    }
+
+    default void navigate(String target) {}
 }

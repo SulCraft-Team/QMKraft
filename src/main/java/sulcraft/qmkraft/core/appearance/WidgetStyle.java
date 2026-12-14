@@ -70,7 +70,7 @@ public record WidgetStyle(
     ) {
         if (!available) {
             return apply(
-                new Resolved(label, opacity * 0.35f, false),
+                new Resolved("", opacity * 0.35f, false),
                 unavailable
             );
         }

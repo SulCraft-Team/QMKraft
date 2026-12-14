@@ -60,6 +60,190 @@ public final class InputPackSmokeTest {
     }
 
     public static void main(String[] args) throws Exception {
+        var global = new sulcraft.qmkraft.core.WidgetDefinition(
+            "global_test", "Test", "controlify:use",
+            "hold", 0f, 0f, 0.1f, 0.1f
+        );
+
+        var layerManager =
+            new sulcraft.qmkraft.core.layer.LayerManager(
+                java.util.List.of(), java.util.List.of(global)
+            );
+
+        layerManager.register(
+            new sulcraft.qmkraft.core.layer.LayerManager.Layer(
+                "test_layer", 100,
+                java.util.Set.of("global_test"),
+                java.util.List.of()
+            )
+        );
+
+        layerManager.setPageLayers(java.util.Set.of("test_layer"));
+
+        check(layerManager.resolve().contains(global),
+            "Global widget survives page and layer hiding");
+
+        var opacity =
+            new sulcraft.qmkraft.core.appearance.OpacityOverride();
+
+        opacity.execute("opacity_override");
+        check(opacity.enabled(), "Opacity override enabled");
+
+        opacity.execute("opacity_override");
+        check(!opacity.enabled(), "Opacity override restored");
+
+        opacity.execute("opacity_override");
+        opacity.reset();
+        check(!opacity.enabled(), "Opacity override reset");
+
+        var continuous =
+            sulcraft.qmkraft.core.gesture.GesturePolicy.ItemRole.CONTINUOUS_USE;
+        var weapon =
+            sulcraft.qmkraft.core.gesture.GesturePolicy.ItemRole.MELEE_WEAPON;
+        var other =
+            sulcraft.qmkraft.core.gesture.GesturePolicy.ItemRole.OTHER;
+
+        check(
+            sulcraft.qmkraft.core.gesture.GesturePolicy.resolve(
+                weapon, continuous
+            ) == sulcraft.qmkraft.core.gesture.GesturePolicy.Mode.HOLD_USE,
+            "Gesture policy respects offhand fallback"
+        );
+
+        check(
+            sulcraft.qmkraft.core.gesture.GesturePolicy.resolve(
+                other, continuous
+            ) == sulcraft.qmkraft.core.gesture.GesturePolicy.Mode.HOLD_ATTACK,
+            "Gesture policy respects main-hand tool priority"
+        );
+
+        var doubleTap =
+            new sulcraft.qmkraft.core.gesture.GestureSpec.Pattern(
+                "..", null, "lock", null
+            );
+
+        var tripleTap =
+            new sulcraft.qmkraft.core.gesture.GestureSpec.Pattern(
+                "...", null, "unlock", null
+            );
+
+        var sequenceConfig =
+            new sulcraft.qmkraft.core.gesture.GestureSpec(
+                null, null, false,
+                java.util.List.of(doubleTap, tripleTap)
+            ).resolve(null);
+
+        var recognizer =
+            new sulcraft.qmkraft.core.gesture.GestureSequence(
+                sequenceConfig
+            );
+
+        recognizer.press(0L, false);
+        check(recognizer.release(50_000_000L) == null,
+            "First tap waits for continuation");
+
+        recognizer.press(170_000_000L, false);
+        check(recognizer.release(220_000_000L) == null,
+            "Double tap waits when triple tap is possible");
+
+        check(recognizer.advance(519_000_000L) == null,
+            "Adaptive timeout respects measured rhythm");
+
+        check(doubleTap.equals(
+                recognizer.advance(520_000_000L)),
+            "Adaptive timeout executes completed double tap");
+
+        recognizer.press(1_000_000_000L, false);
+        recognizer.release(1_050_000_000L);
+        recognizer.press(1_170_000_000L, false);
+        recognizer.release(1_220_000_000L);
+        recognizer.press(1_340_000_000L, false);
+
+        check(tripleTap.equals(
+                recognizer.release(1_390_000_000L)),
+            "Unambiguous triple tap executes immediately");
+
+        var morse =
+            new sulcraft.qmkraft.core.gesture.GestureSpec.Pattern(
+                ".-.", null, "lock", null
+            );
+
+        var mixed =
+            new sulcraft.qmkraft.core.gesture.GestureSequence(
+                new sulcraft.qmkraft.core.gesture.GestureSpec(
+                    null, null, false, java.util.List.of(morse)
+                ).resolve(null)
+            );
+
+        mixed.press(0L, false);
+        mixed.release(50_000_000L);
+        mixed.press(150_000_000L, false);
+
+        check(mixed.advance(900_000_000L) == null,
+            "Completion timeout suspended during long press");
+
+        mixed.release(1_000_000_000L);
+        mixed.press(1_100_000_000L, false);
+
+        check(morse.equals(mixed.release(1_150_000_000L)),
+            "Tap hold tap sequence recognized");
+
+        var twenty =
+            new sulcraft.qmkraft.core.gesture.GestureSpec.Pattern(
+                ".".repeat(20), null, "lock", null
+            );
+
+        var many =
+            new sulcraft.qmkraft.core.gesture.GestureSequence(
+                new sulcraft.qmkraft.core.gesture.GestureSpec(
+                    null, null, false, java.util.List.of(twenty)
+                ).resolve(null)
+            );
+
+        sulcraft.qmkraft.core.gesture.GestureSpec.Pattern result = null;
+
+        for (int i = 0; i < 20; i++) {
+            long now = i * 150_000_000L;
+            many.press(now, false);
+            result = many.release(now + 50_000_000L);
+        }
+
+        check(twenty.equals(result),
+            "Twenty-tap sequence recognized");
+
+        var fixedTiming =
+            new sulcraft.qmkraft.core.gesture.GestureTiming.Completion(
+                "fixed", 400, null, null, null, false
+            );
+
+        var fixed =
+            new sulcraft.qmkraft.core.gesture.GestureSequence(
+                new sulcraft.qmkraft.core.gesture.GestureSpec(
+                    null, fixedTiming, false,
+                    java.util.List.of(doubleTap)
+                ).resolve(null)
+            );
+
+        fixed.press(0L, false);
+        fixed.release(50_000_000L);
+        fixed.press(150_000_000L, false);
+
+        check(fixed.release(200_000_000L) == null,
+            "Immediate execution can be disabled");
+
+        check(fixed.advance(599_000_000L) == null,
+            "Fixed completion timeout not reached");
+
+        check(doubleTap.equals(fixed.advance(600_000_000L)),
+            "Fixed completion timeout executes gesture");
+
+        fixed.press(1_000_000_000L, false);
+        fixed.release(1_050_000_000L);
+        fixed.reset();
+
+        check(fixed.advance(2_000_000_000L) == null,
+            "Cancelled gesture never executes");
+
         Path directory = Files.createTempDirectory(
             "qmkraft-repository-test-"
         );

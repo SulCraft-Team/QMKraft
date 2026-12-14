@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "sulcraft.qmkraft.compat.bundlefix.v26_3.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "BundleScreenMixin",
+    "CreativeBundleScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

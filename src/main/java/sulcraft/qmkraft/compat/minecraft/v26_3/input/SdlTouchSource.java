@@ -1,0 +1,160 @@
+package sulcraft.qmkraft.compat.minecraft.v26_3.input;
+
+import org.lwjgl.sdl.SDL_Event;
+import org.lwjgl.sdl.SDL_EventFilter;
+import org.lwjgl.sdl.SDLEvents;
+import org.lwjgl.sdl.SDLInit;
+import sulcraft.qmkraft.core.input.TouchTracker;
+
+public final class SdlTouchSource {
+
+    private static final TouchTracker TRACKER =
+        new TouchTracker();
+
+    private static SDL_EventFilter watch;
+
+    private static volatile boolean touchMouseDown;
+
+    public static boolean touchMousePressed() {
+        return touchMouseDown;
+    }
+
+
+    private static final boolean DEBUG =
+        true;
+
+    private static boolean debugTouchLog() {
+        String value = System.getProperty(
+            "qmkraft.debugTouchLog",
+            System.getProperty("debugtouchlog", "0")
+        );
+
+        return value.equals("1")
+            || value.equalsIgnoreCase("true");
+    }
+
+    public static TouchTracker tracker() {
+        return TRACKER;
+    }
+
+    public static synchronized void install() {
+        if (watch != null) return;
+
+        if ((SDLInit.SDL_WasInit(SDLInit.SDL_INIT_VIDEO)
+            & SDLInit.SDL_INIT_VIDEO) == 0) return;
+
+        var callback = SDL_EventFilter.create(
+            SdlTouchSource::onEvent
+        );
+
+        if (SDLEvents.SDL_AddEventWatch(callback, 0L)) {
+            watch = callback;
+            System.out.println(
+                "[QMKraft] Independent SDL touch observer installed"
+            );
+        } else {
+            callback.free();
+        }
+    }
+
+    private static boolean onEvent(long userdata, long address) {
+        var event = SDL_Event.create(address);
+        int type = event.type();
+
+        if ((type == SDLEvents.SDL_EVENT_MOUSE_BUTTON_DOWN
+                || type == SDLEvents.SDL_EVENT_MOUSE_BUTTON_UP)
+                && event.button().which() == -1) {
+
+            touchMouseDown =
+                type == SDLEvents.SDL_EVENT_MOUSE_BUTTON_DOWN;
+        }
+
+
+        if (java.nio.file.Files.exists(
+                java.nio.file.Path.of(
+                    "config/qmkraft/gui-input-trace"
+                ))) {
+
+            switch (type) {
+                case SDLEvents.SDL_EVENT_FINGER_DOWN ->
+                    System.out.println("[QMKraft/GuiInput] SDL FINGER_DOWN");
+
+                case SDLEvents.SDL_EVENT_FINGER_UP ->
+                    System.out.println("[QMKraft/GuiInput] SDL FINGER_UP");
+
+                case SDLEvents.SDL_EVENT_MOUSE_BUTTON_DOWN ->
+                    System.out.println("[QMKraft/GuiInput] SDL MOUSE_DOWN");
+
+                case SDLEvents.SDL_EVENT_MOUSE_BUTTON_UP ->
+                    System.out.println("[QMKraft/GuiInput] SDL MOUSE_UP");
+
+                default -> {}
+            }
+        }
+
+
+        if (type == SDLEvents.SDL_EVENT_WINDOW_FOCUS_LOST) {
+            touchMouseDown = false;
+            TRACKER.clear();
+            return true;
+        }
+
+        switch (type) {
+            case SDLEvents.SDL_EVENT_FINGER_DOWN,
+                 SDLEvents.SDL_EVENT_FINGER_MOTION,
+                 SDLEvents.SDL_EVENT_FINGER_UP,
+                 SDLEvents.SDL_EVENT_FINGER_CANCELED -> {
+
+                var f = event.tfinger();
+
+                if (type == SDLEvents.SDL_EVENT_FINGER_DOWN
+                    || type == SDLEvents.SDL_EVENT_FINGER_MOTION) {
+                    sulcraft.qmkraft.core.WidgetRuntime
+                        .hudVisibility().activity(
+                            sulcraft.qmkraft.core.input.HudVisibility
+                                .Source.TOUCH
+                        );
+                }
+
+
+                switch (type) {
+                    case SDLEvents.SDL_EVENT_FINGER_DOWN ->
+                        TRACKER.down(
+                            f.touchID(), f.fingerID(),
+                            f.x(), f.y(), f.pressure()
+                        );
+
+                    case SDLEvents.SDL_EVENT_FINGER_MOTION ->
+                        TRACKER.move(
+                            f.touchID(), f.fingerID(),
+                            f.x(), f.y(), f.pressure()
+                        );
+
+                    case SDLEvents.SDL_EVENT_FINGER_CANCELED ->
+                        TRACKER.cancel(
+                            f.touchID(), f.fingerID()
+                        );
+
+                    default ->
+                        TRACKER.up(
+                            f.touchID(), f.fingerID(),
+                            f.x(), f.y(), f.pressure()
+                        );
+                }
+
+                if (debugTouchLog()) {
+                    System.out.println(
+                        "[QMKraft/SDL] type=" + type
+                        + " device=" + f.touchID()
+                        + " finger=" + f.fingerID()
+                        + " active=" + TRACKER.snapshot().size()
+                    );
+                }
+            }
+
+            default -> {}
+        }
+
+        return true;
+    }
+}

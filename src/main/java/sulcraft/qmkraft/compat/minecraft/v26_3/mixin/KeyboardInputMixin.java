@@ -1,0 +1,131 @@
+package sulcraft.qmkraft.compat.minecraft.v26_3.mixin;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.KeyboardInput;
+import net.minecraft.client.player.ClientInput;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.entity.player.Input;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import sulcraft.qmkraft.core.input.JoystickTracker;
+import sulcraft.qmkraft.compat.minecraft.v26_3.input.SdlTouchSource;
+
+@Mixin(KeyboardInput.class)
+public abstract class KeyboardInputMixin extends ClientInput {
+
+
+
+    @Unique
+    private long qmkraft$lastLog;
+
+    @Unique
+    private boolean qmkraft$wasHeld;
+
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void qmkraft$sampleNativeButtons(CallbackInfo ci) {
+        sulcraft.qmkraft.compat.minecraft.v26_3.input
+            .NativeButtonRuntime.update();
+    }
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void qmkraft$sampleJoystick(CallbackInfo ci) {
+        var mc = Minecraft.getInstance();
+
+        if (mc.player != null && mc.gui.screen() == null) {
+            var keys = this.keyPresses;
+
+            boolean space = mc.options.keyJump.isDown();
+
+            boolean rawSpace =
+                ((KeyMappingAccessor) (Object)
+                    mc.options.keyJump).qmkraft$getRawDown();
+
+            boolean touchSpace =
+                sulcraft.qmkraft.compat.minecraft.v26_3
+                    .input.NativeHeldKeys.isDown("key.jump");
+
+            if (space || rawSpace || touchSpace) {
+                System.out.printf(
+                    "[QMKraft/JumpSources] raw=%b touch=%b effective=%b focused=%b%n",
+                    rawSpace, touchSpace, space,
+                    mc.isWindowActive()
+                );
+            }
+
+            boolean forward = mc.options.keyUp.isDown();
+
+            if (space || forward || keys.jump() || keys.forward()) {
+                System.out.printf(
+                    "[QMKraft/Keyboard] jumpKey=%b forwardKey=%b jumpInput=%b forwardInput=%b implementation=%s%n",
+                    space,
+                    forward,
+                    keys.jump(),
+                    keys.forward(),
+                    mc.player.input.getClass().getName()
+                );
+            }
+        }
+
+
+        if (mc.player == null || mc.gui.screen() != null) {
+            sulcraft.qmkraft.compat.minecraft.v26_3.input.NativeJoystickRuntime.STICK.clear();
+            qmkraft$wasHeld = false;
+            return;
+        }
+
+        var window = mc.getWindow();
+
+        var state = sulcraft.qmkraft.compat.minecraft.v26_3.input.NativeJoystickRuntime.STICK.update(
+            SdlTouchSource.tracker().snapshot(),
+            window.getGuiScaledWidth(),
+            window.getGuiScaledHeight()
+        );
+
+        boolean held = sulcraft.qmkraft.compat.minecraft.v26_3.input.NativeJoystickRuntime.STICK.ownsFinger();
+
+        if (held) {
+            var previous = this.keyPresses;
+
+            // Convert touchscreen coordinates to Minecraft axes.
+            float left = -state.x();
+            float forward = -state.y();
+
+            this.moveVector = new Vec2(left, forward);
+
+            this.keyPresses = new Input(
+                forward > 0.001f,
+                forward < -0.001f,
+                left > 0.001f,
+                left < -0.001f,
+                previous.jump(),
+                previous.shift(),
+                previous.sprint() || state.sprint()
+            );
+        }
+
+        long now = System.nanoTime();
+
+        if (held != qmkraft$wasHeld ||
+            (held && now - qmkraft$lastLog >= 200_000_000L)) {
+
+            System.out.printf(
+                java.util.Locale.ROOT,
+                "[QMKraft/Joystick] held=%b x=%.3f y=%.3f magnitude=%.3f sprint=%b%n",
+                held,
+                state.x(),
+                state.y(),
+                state.magnitude(),
+                state.sprint()
+            );
+
+            qmkraft$lastLog = now;
+        }
+
+        qmkraft$wasHeld = held;
+    }
+}

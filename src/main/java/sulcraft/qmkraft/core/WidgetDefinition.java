@@ -13,8 +13,46 @@ public record WidgetDefinition(
     String actionType,
     sulcraft.qmkraft.core.appearance.WidgetStyle style,
     String state,
-    sulcraft.qmkraft.core.audio.WidgetSound sound
+    sulcraft.qmkraft.core.audio.WidgetSound sound,
+    sulcraft.qmkraft.core.gesture.GestureSpec.Resolved gestures,
+    String visibility
 ) {
+    public WidgetDefinition(
+        String id, String label, String action,
+        String mode, float x, float y,
+        float width, float height, float opacity,
+        String actionType,
+        sulcraft.qmkraft.core.appearance.WidgetStyle style,
+        String state,
+        sulcraft.qmkraft.core.audio.WidgetSound sound
+    ) {
+        this(id, label, action, mode, x, y, width, height,
+             opacity, actionType, style, state, sound, null);
+    }
+
+    public WidgetDefinition(
+        String id, String label, String action,
+        String mode, float x, float y,
+        float width, float height, float opacity,
+        String actionType,
+        sulcraft.qmkraft.core.appearance.WidgetStyle style,
+        String state,
+        sulcraft.qmkraft.core.audio.WidgetSound sound,
+        sulcraft.qmkraft.core.gesture.GestureSpec.Resolved gestures
+    ) {
+        this(id, label, action, mode, x, y,
+             width, height, opacity, actionType,
+             style, state, sound, gestures, "auto");
+    }
+
+    public WidgetDefinition {
+        if (visibility == null)
+            visibility = "auto";
+    }
+
+    public boolean suppressPrimary() {
+        return gestures != null && gestures.suppressPrimary();
+    }
     public WidgetDefinition(
         String id, String label, String action,
         String mode, float x, float y,

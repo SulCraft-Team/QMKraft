@@ -1,5 +1,7 @@
 package sulcraft.qmkraft.compat.enhanced.v3_5_3.mixin;
 
+import sulcraft.qmkraft.core.settings.InputSettings;
+import sulcraft.qmkraft.core.settings.InputSettings.Option;
 import dev.isxander.controlify.touch.TouchPad;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,7 +20,7 @@ public abstract class CrosshairVisibilityMixin {
         CallbackInfoReturnable<Boolean> cir
     ) {
         if (!cir.getReturnValue()
-            || !(Boolean.getBoolean("qmkraft.crosshairGestures") || Boolean.getBoolean("sultouch.crosshairGestures"))) {
+            || !InputSettings.current().get(Option.CROSSHAIR)) {
             return;
         }
 

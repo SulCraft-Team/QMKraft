@@ -290,7 +290,8 @@ public final class InputPackRepository {
             profile.id(),
             entry.name(),
             profile.layouts(),
-            profile.actionSounds()
+            profile.actionSounds(),
+            profile.gestureDefaults()
         );
     }
 

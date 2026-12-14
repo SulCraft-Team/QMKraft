@@ -173,8 +173,23 @@ public final class ProfileValidator {
 
             validateWidgets(
                 layout.widgets(), layout.layers(),
-                layout.pages()
+                layout.pages(), profile.gestureDefaults()
             );
+
+            validateWidgets(
+                layout.globalWidgets(), layout.layers(), layout.pages(), profile.gestureDefaults()
+            );
+
+            var globalIds = new HashSet<String>();
+
+            for (var widget : layout.globalWidgets()) {
+                globalIds.add(widget.id());
+            }
+
+            for (var widget : layout.widgets()) {
+                require(!globalIds.contains(widget.id()),
+                    "Global widget ID conflicts with base: " + widget.id());
+            }
 
             for (var layerEntry : layout.layers().entrySet()) {
                 require(
@@ -196,8 +211,13 @@ public final class ProfileValidator {
                 }
 
                 validateWidgets(
-                    layer.widgets(), layout.layers(), layout.pages()
+                    layer.widgets(), layout.layers(), layout.pages(), profile.gestureDefaults()
                 );
+
+                for (var widget : layer.widgets()) {
+                    require(!globalIds.contains(widget.id()),
+                        "Global widget ID conflicts with layer: " + widget.id());
+                }
             }
         }
     }
@@ -223,7 +243,8 @@ public final class ProfileValidator {
     private static void validateWidgets(
         java.util.List<ProfileDefinition.Widget> widgets,
         java.util.Map<String, ProfileDefinition.Layer> layers,
-        java.util.Map<String, java.util.List<String>> pages
+        java.util.Map<String, java.util.List<String>> pages,
+        sulcraft.qmkraft.core.gesture.GestureTiming defaults
     ) {
         require(widgets.size() <= 256, "Too many widgets");
 
@@ -254,6 +275,39 @@ public final class ProfileValidator {
             require(position != null, "Missing position");
             require(appearance != null, "Missing appearance");
             require(action != null, "Missing action");
+
+            if (widget.gestures() != null) {
+                var gestures = widget.gestures().resolve(defaults);
+
+                for (var pattern : gestures.patterns()) {
+                    if (!"trigger".equals(pattern.effect())) {
+                        require(
+                            "binding".equals(action.type())
+                            && "hold".equals(action.mode())
+                            && !gestures.suppressPrimary(),
+                            "Gesture locking requires a primary hold binding"
+                        );
+                    } else {
+                        var target = pattern.action();
+
+                        if ("layer".equals(target.type())) {
+                            require(layers.containsKey(target.id()),
+                                "Unknown gesture layer");
+                        }
+
+                        if ("page".equals(target.type())) {
+                            require(
+                                pages.containsKey(target.id())
+                                || "home".equals(target.id())
+                                || "@back".equals(target.id())
+                                || "@parent".equals(target.id()),
+                                "Unknown gesture page"
+                            );
+                        }
+                    }
+                }
+            }
+
 
             require(
                 "top_left".equals(position.anchor()),

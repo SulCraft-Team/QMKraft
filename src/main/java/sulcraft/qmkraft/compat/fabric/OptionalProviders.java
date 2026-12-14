@@ -10,7 +10,24 @@ public final class OptionalProviders {
     private OptionalProviders() {}
 
     public static void register() {
-        registerModMenu();
+        registerConfigDirectory();
+
+        var keybindings =
+            new sulcraft.qmkraft.compat.minecraft.v26_3
+                .input.ModKeybindingDirectory();
+
+        WidgetRuntime.actions().register(
+            "keydirectory", keybindings
+        );
+
+        WidgetRuntime.collections().register(
+            "mods/keybinds", keybindings
+        );
+
+        System.out.println(
+            "[QMKraft] Registered native keybinding directory"
+        );
+
         WidgetRuntime.actions().register(
             "minecraft",
             new sulcraft.qmkraft.compat.minecraft.v26_3.MinecraftActionProvider()
@@ -27,10 +44,7 @@ public final class OptionalProviders {
         );
     }
 
-    private static void registerModMenu() {
-        if (!FabricLoader.getInstance().isModLoaded("modmenu"))
-            return;
-
+    private static void registerConfigDirectory() {
         try {
             var directory =
                 new sulcraft.qmkraft.compat.modmenu.ModConfigDirectory();
@@ -41,10 +55,10 @@ public final class OptionalProviders {
             );
 
             System.out.println(
-                "[QMKraft] Registered Mod Menu configuration directory"
+                "[QMKraft] Registered native configuration directory"
             );
         } catch (RuntimeException | LinkageError error) {
-            System.err.println("[QMKraft] Mod Menu integration unavailable");
+            System.err.println("[QMKraft] Configuration directory unavailable");
             error.printStackTrace();
         }
     }

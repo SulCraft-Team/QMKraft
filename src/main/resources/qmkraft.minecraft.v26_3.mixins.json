@@ -3,7 +3,16 @@
   "package": "sulcraft.qmkraft.compat.minecraft.v26_3.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "ControlsOptionsListMixin"
+    "ControlsOptionsListMixin",
+    "OffhandEatingMixin",
+    "SdlTouchMixin",
+    "KeyMappingAccessor",
+    "KeyboardInputMixin",
+    "MouseCameraMixin",
+    "NativeHeldKeyMixin",
+    "ContainerHotbarMixin",
+    "GuiTouchBoundaryMixin",
+    "ContainerInventoryButtonMixin"
   ],
   "injectors": {
     "defaultRequire": 1
