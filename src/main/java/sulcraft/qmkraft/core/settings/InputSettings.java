@@ -1,5 +1,8 @@
 package sulcraft.qmkraft.core.settings;
 
+import sulcraft.qmkraft.core.diagnostics.Diagnostics;
+import sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -15,6 +18,8 @@ import java.util.Properties;
 /** Player preferences and read-only launch overrides. No Minecraft dependency. */
 public final class InputSettings {
     public enum Option {
+        WORLD_GESTURES("worldGestures", "World interaction gestures",
+            "Interact with the world using touch gestures. Disable to use dedicated controls.", true),
         CROSSHAIR("crosshairGestures", "Crosshair targeting",
             "Interact at the crosshair in Joystick & Tap to Interact mode.", false),
         ADAPTIVE("adaptiveGestures", "Adaptive gestures",
@@ -74,7 +79,7 @@ public final class InputSettings {
             if (value.equalsIgnoreCase("true") || value.equalsIgnoreCase("false")) {
                 locks.put(option, new Lock(key, Boolean.parseBoolean(value)));
             } else {
-                System.err.println("[QMKraft] Ignoring invalid boolean launch option: " + key);
+                Diagnostics.error(Category.SETTINGS, "[QMKraft] Ignoring invalid boolean launch option: " + key);
             }
         }
     }
@@ -102,7 +107,7 @@ public final class InputSettings {
             settings.saved = json;
         } catch (IOException | RuntimeException e) {
             settings.readOnly = true;
-            System.err.println("[QMKraft] Settings not loaded; original preserved: " + e.getMessage());
+            Diagnostics.error(Category.SETTINGS, "[QMKraft] Settings not loaded; original preserved: " + e.getMessage());
         }
         return settings;
     }

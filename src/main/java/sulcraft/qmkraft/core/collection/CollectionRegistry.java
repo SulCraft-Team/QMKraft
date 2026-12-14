@@ -54,8 +54,7 @@ public final class CollectionRegistry {
             for (var widget : provider.widgets())
                 result.putIfAbsent(widget.id(), widget);
         } catch (RuntimeException | LinkageError error) {
-            System.err.println("[QMKraft] Collection unavailable: " + id);
-            error.printStackTrace();
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.error(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.COMPATIBILITY, "[QMKraft] Collection unavailable: " + id, error);
         }
 
         return List.copyOf(result.values());

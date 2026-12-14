@@ -15,20 +15,23 @@ public abstract class DualInputDebugMixin extends ClientInput {
 
     @Inject(method = "tick", at = @At("TAIL"), remap = false)
     private void qmkraft$debugFinalInput(CallbackInfo ci) {
+        if (!sulcraft.qmkraft.core.diagnostics.Diagnostics.movementTraceEnabled())
+            return;
+
         var keys = this.keyPresses;
         var movement = this.getMoveVector();
 
         if (keys.jump() || keys.forward()
                 || keys.backward() || keys.left()
                 || keys.right()) {
-            System.out.printf(
-                "[QMKraft/Combined] jump=%b forward=%b shift=%b movement=(%.3f,%.3f)%n",
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT,
+    String.format(java.util.Locale.ROOT, "[QMKraft/Combined] jump=%b forward=%b shift=%b movement=(%.3f,%.3f)",
                 keys.jump(),
                 keys.forward(),
                 keys.shift(),
                 movement.x,
-                movement.y
-            );
+                movement.y)
+);
         }
     }
 }

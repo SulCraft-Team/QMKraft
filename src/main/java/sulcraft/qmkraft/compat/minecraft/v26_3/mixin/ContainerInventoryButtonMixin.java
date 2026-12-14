@@ -42,8 +42,7 @@ public abstract class ContainerInventoryButtonMixin {
 
         var mc = Minecraft.getInstance();
 
-        System.out.println(
-            "[QMKraft/GuiInput] MouseHandler action="
+        sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/GuiInput] MouseHandler action="
             + action
             + " button=" + info
             + " screen=" + mc.gui.screen()
@@ -88,8 +87,7 @@ public abstract class ContainerInventoryButtonMixin {
 
                 screen.onClose();
 
-                System.out.println(
-                    "[QMKraft/Hotbar] Container closed"
+                sulcraft.qmkraft.core.diagnostics.Diagnostics.debug(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/Hotbar] Container closed"
                 );
 
                 return true;
@@ -99,8 +97,7 @@ public abstract class ContainerInventoryButtonMixin {
 
 
         if (qmkraft$trace()) {
-            System.out.println(
-                "[QMKraft/GuiInput] Screen click x="
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/GuiInput] Screen click x="
                 + event.x()
                 + " y=" + event.y()
                 + " button=" + event.button()
@@ -111,8 +108,7 @@ public abstract class ContainerInventoryButtonMixin {
             original.call(screen, event, doubleClick);
 
         if (qmkraft$trace()) {
-            System.out.println(
-                "[QMKraft/GuiInput] Screen handled=" + handled
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/GuiInput] Screen handled=" + handled
             );
         }
 

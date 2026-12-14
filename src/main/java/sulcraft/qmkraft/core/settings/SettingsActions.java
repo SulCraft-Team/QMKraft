@@ -1,5 +1,8 @@
 package sulcraft.qmkraft.core.settings;
 
+import sulcraft.qmkraft.core.diagnostics.Diagnostics;
+import sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category;
+
 import java.io.IOException;
 import java.util.function.Supplier;
 import sulcraft.qmkraft.core.action.ActionProvider;
@@ -40,7 +43,7 @@ public final class SettingsActions implements ActionProvider {
             s.set(o, !s.get(o));
         } catch (IOException e) {
             // A failed save must not disable the entire action namespace.
-            System.err.println("[QMKraft] Could not save HUD setting: " + e.getMessage());
+            Diagnostics.error(Category.SETTINGS, "[QMKraft] Could not save HUD setting: " + e.getMessage());
         }
     }
 }

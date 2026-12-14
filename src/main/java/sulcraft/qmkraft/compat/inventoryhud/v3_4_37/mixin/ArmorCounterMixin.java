@@ -87,8 +87,7 @@ public abstract class ArmorCounterMixin {
             if (!qmkraft$reported) {
                 qmkraft$reported = true;
 
-                System.out.println(
-                    "[QMKraft/InventoryHUD] Hotbar counter collision detected"
+                sulcraft.qmkraft.core.diagnostics.Diagnostics.info(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.COMPATIBILITY, "[QMKraft/InventoryHUD] Hotbar counter collision detected"
                 );
             }
 

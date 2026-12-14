@@ -1,5 +1,8 @@
 package sulcraft.qmkraft.compat.minecraft.v26_3.input;
 
+import sulcraft.qmkraft.core.diagnostics.Diagnostics;
+import sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category;
+
 import net.minecraft.client.Minecraft;
 import java.util.HashSet;
 import java.util.Set;
@@ -173,8 +176,6 @@ public final class NativeWidgetRouting {
         initialized = true;
         ROUTER.activateBackend();
 
-        System.out.println(
-            "[QMKraft/Widgets] Native binding backend selected"
-        );
+        Diagnostics.info(Category.COMPATIBILITY, "[QMKraft/Widgets] Native binding backend selected");
     }
 }

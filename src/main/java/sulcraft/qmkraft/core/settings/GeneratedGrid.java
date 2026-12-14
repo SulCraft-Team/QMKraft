@@ -1,5 +1,8 @@
 package sulcraft.qmkraft.core.settings;
 
+import sulcraft.qmkraft.core.diagnostics.Diagnostics;
+import sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category;
+
 import java.io.IOException;
 
 public final class GeneratedGrid {
@@ -30,13 +33,9 @@ public final class GeneratedGrid {
         try {
             InputSettings.current().set(OPTION, !fixed());
 
-            System.out.println(
-                "[QMKraft/Layout] " + label()
-            );
+            Diagnostics.info(Category.SETTINGS, "[QMKraft/Layout] " + label());
         } catch (IOException error) {
-            System.err.println(
-                "[QMKraft/Layout] " + error.getMessage()
-            );
+            Diagnostics.error(Category.SETTINGS, "[QMKraft/Layout] " + error.getMessage());
         }
     }
 }

@@ -1,5 +1,8 @@
 package sulcraft.qmkraft.gui;
 
+import sulcraft.qmkraft.core.diagnostics.Diagnostics;
+import sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -49,7 +52,7 @@ public final class InputSettingsScreen extends Screen {
                     error = "";
                 } catch (IOException | RuntimeException e) {
                     error = "Could not save setting. See log.";
-                    System.err.println("[QMKraft] " + e.getMessage());
+                    Diagnostics.error(Category.SETTINGS, "[QMKraft] " + e.getMessage());
                 }
             }).bounds(x, y, w, 20).build());
             button.active = lock == null && !settings.readOnly();

@@ -1,5 +1,8 @@
 package sulcraft.qmkraft.compat.modmenu;
 
+import sulcraft.qmkraft.core.diagnostics.Diagnostics;
+import sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category;
+
 import java.util.*;
 import sulcraft.qmkraft.core.settings.GeneratedGrid;
 
@@ -79,17 +82,13 @@ public final class ModConfigDirectory
                 new NativeFactory(constructor, takesParent)
             );
 
-            System.out.println(
-                "[QMKraft/Configs] Native factory: " + id
-            );
+            Diagnostics.info(Category.COMPATIBILITY, "[QMKraft/Configs] Native factory: " + id);
 
         } catch (ReflectiveOperationException
                 | RuntimeException | LinkageError error) {
 
-            System.err.println(
-                "[QMKraft/Configs] Native factory unavailable: "
-                + id + " — " + error
-            );
+            Diagnostics.error(Category.COMPATIBILITY, "[QMKraft/Configs] Native factory unavailable: "
+                + id + " — " + error);
         }
     }
 
@@ -137,11 +136,7 @@ public final class ModConfigDirectory
             } catch (ReflectiveOperationException
                     | RuntimeException | LinkageError error) {
 
-                System.err.println(
-                    "[QMKraft/Configs] Failed to open " + id
-                );
-
-                error.printStackTrace();
+                Diagnostics.error(Category.COMPATIBILITY, "[QMKraft/Configs] Failed to open " + id, error);
             }
         }
 
@@ -149,7 +144,7 @@ public final class ModConfigDirectory
             try {
                 return ModMenuConfigBridge.create(id, parent);
             } catch (RuntimeException | LinkageError error) {
-                error.printStackTrace();
+                sulcraft.qmkraft.core.diagnostics.Diagnostics.warn(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.COMPATIBILITY, "Could not open ModMenu configuration: " + id, error);
             }
         }
 

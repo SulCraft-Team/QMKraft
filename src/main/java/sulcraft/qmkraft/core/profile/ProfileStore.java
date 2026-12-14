@@ -1,5 +1,8 @@
 package sulcraft.qmkraft.core.profile;
 
+import sulcraft.qmkraft.core.diagnostics.Diagnostics;
+import sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category;
+
 import sulcraft.qmkraft.core.inputpack.InputPackRepository;
 import sulcraft.qmkraft.core.inputpack.InputPackSource;
 
@@ -82,14 +85,10 @@ public final class ProfileStore {
 
                     save(profile, false);
 
-                    System.out.println(
-                        "[QMKraft] Migrated inputpack: " + id
-                    );
+                    Diagnostics.info(Category.INPUTPACKS, "[QMKraft] Migrated inputpack: " + id);
                 } catch (Exception e) {
-                    System.err.println(
-                        "[QMKraft] Cannot migrate " + filename
-                        + ": " + e.getMessage()
-                    );
+                    Diagnostics.error(Category.INPUTPACKS, "[QMKraft] Cannot migrate " + filename
+                        + ": " + e.getMessage());
                 }
             }
         }

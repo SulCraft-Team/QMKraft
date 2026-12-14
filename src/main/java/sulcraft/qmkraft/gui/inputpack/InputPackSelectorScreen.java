@@ -1,5 +1,8 @@
 package sulcraft.qmkraft.gui.inputpack;
 
+import sulcraft.qmkraft.core.diagnostics.Diagnostics;
+import sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category;
+
 import com.mojang.blaze3d.Blaze3D;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -345,9 +348,7 @@ public final class InputPackSelectorScreen extends Screen {
             ? e.getClass().getSimpleName()
             : e.getMessage();
 
-        System.err.println(
-            "[QMKraft] " + status
-        );
+        Diagnostics.error(Category.INPUTPACKS, "[QMKraft] " + status);
     }
 
     @Override

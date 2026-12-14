@@ -19,6 +19,14 @@ public final class QMKraft implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        sulcraft.qmkraft.core.diagnostics.Diagnostics.initialize(
+            FabricLoader.getInstance().getGameDir()
+        );
+        sulcraft.qmkraft.core.diagnostics.Diagnostics.info(
+            sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.GENERAL,
+            "Client diagnostics initialized"
+        );
+
         var configDir = FabricLoader.getInstance()
             .getConfigDir()
             .resolve("qmkraft");
@@ -50,8 +58,9 @@ public final class QMKraft implements ClientModInitializer {
                     .resolve("profiles")
             );
         } catch (Exception e) {
-            System.err.println(
-                "[QMKraft] Inputpack migration failed: "
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.error(
+                sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUTPACKS,
+                "Inputpack migration failed: "
                 + e.getMessage()
             );
         }
@@ -74,8 +83,9 @@ public final class QMKraft implements ClientModInitializer {
             try {
                 manager.restoreSelection();
             } catch (Exception e) {
-                System.err.println(
-                    "[QMKraft] Cannot restore selection: "
+                sulcraft.qmkraft.core.diagnostics.Diagnostics.warn(
+                sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUTPACKS,
+                "Cannot restore selection: "
                     + e.getMessage()
                 );
 
@@ -84,25 +94,27 @@ public final class QMKraft implements ClientModInitializer {
 
             var profile = store.load(manager.activeId());
 
-            System.out.println(
-                "[QMKraft] Loaded profile: "
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.info(
+                sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUTPACKS,
+                "Loaded profile: "
                 + profile.name()
             );
         } catch (Exception e) {
-            System.err.println(
-                "[QMKraft] Profile loading failed: "
-                + e.getMessage()
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.error(
+                sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUTPACKS,
+                "Profile loading failed: "
+                + e.getMessage(),
+                e
             );
-
-            e.printStackTrace();
 
             WidgetRuntime.activate(
                 DefaultProfile.create(),
                 "gameplay"
             );
 
-            System.err.println(
-                "[QMKraft] Using in-memory defaults. "
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.warn(
+                sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUTPACKS,
+                "Using in-memory defaults. "
                 + "Existing profile has not been overwritten."
             );
         }

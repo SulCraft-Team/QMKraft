@@ -420,8 +420,13 @@ public final class ProfileValidator {
                 require(
                     action.id() != null
                         && action.id().length() <= 256
-                        && action.id().matches(
-                            "[a-z0-9_.-]+:[a-z0-9/._-]+"
+                        && (
+                            action.id().matches(
+                                "[a-z0-9_.-]+:[a-z0-9/._-]+"
+                            )
+                            || action.id().matches(
+                                "keybinding:[A-Za-z0-9/._:-]+"
+                            )
                         ),
                     "Invalid binding identifier"
                 );

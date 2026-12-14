@@ -79,3 +79,40 @@ tasks.register('inputSettingsSmokeTest', JavaExec) {
 tasks.named('check') {
     dependsOn tasks.named('inputSettingsSmokeTest')
 }
+
+
+tasks.register('diagnosticsSmokeTest', JavaExec) {
+    group = 'verification'
+    description = 'Tests QMKraft diagnostic logging'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'sulcraft.qmkraft.core.diagnostics.DiagnosticsSmokeTest'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('diagnosticsSmokeTest')
+}
+
+
+tasks.register('diagnosticsAsyncSmokeTest', JavaExec) {
+    group = 'verification'
+    description = 'Tests asynchronous diagnostics resilience'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'sulcraft.qmkraft.core.diagnostics.DiagnosticsAsyncSmokeTest'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('diagnosticsAsyncSmokeTest')
+}
+
+
+tasks.register('oskSmokeTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'sulcraft.qmkraft.core.osk.KeyboardSmokeTest'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('oskSmokeTest')
+}

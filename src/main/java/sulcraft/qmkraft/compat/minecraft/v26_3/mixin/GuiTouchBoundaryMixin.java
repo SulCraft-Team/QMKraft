@@ -21,6 +21,8 @@ public abstract class GuiTouchBoundaryMixin {
         var current = ((Gui) (Object) this).screen();
 
         if (current != next) {
+            sulcraft.qmkraft.compat.minecraft.v26_3
+                .input.CameraBoundary.advance();
             NativeWorldGestureRuntime.screenBoundary();
             sulcraft.qmkraft.compat.minecraft.v26_3
                 .input.NativeHotbarRuntime.screenBoundary();

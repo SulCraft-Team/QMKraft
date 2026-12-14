@@ -122,8 +122,7 @@ public final class NativeHotbarRuntime {
                         "controlify:swap_hands"
                     );
 
-                    System.out.println(
-                        "[QMKraft/Hotbar] Offhand swap="
+                    sulcraft.qmkraft.core.diagnostics.Diagnostics.debug(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/Hotbar] Offhand swap="
                         + success
                     );
                 }
@@ -145,8 +144,7 @@ public final class NativeHotbarRuntime {
                         "controlify:inventory"
                     );
 
-                    System.out.println(
-                        "[QMKraft/Hotbar] Inventory requested="
+                    sulcraft.qmkraft.core.diagnostics.Diagnostics.debug(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/Hotbar] Inventory requested="
                         + success
                     );
                 }
@@ -176,8 +174,7 @@ public final class NativeHotbarRuntime {
             if (previous == null || previous != slot) {
                 mc.player.getInventory().setSelectedSlot(slot);
 
-                System.out.println(
-                    "[QMKraft/Hotbar] Selected " + (slot + 1)
+                sulcraft.qmkraft.core.diagnostics.Diagnostics.debug(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/Hotbar] Selected " + (slot + 1)
                 );
             }
         }

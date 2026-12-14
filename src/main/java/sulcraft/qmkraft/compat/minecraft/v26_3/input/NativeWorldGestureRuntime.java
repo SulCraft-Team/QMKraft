@@ -95,8 +95,7 @@ public final class NativeWorldGestureRuntime {
         NativeWorldActions.clear();
 
         if (TRACE) {
-            System.out.println(
-                "[QMKraft/WorldGesture] Screen boundary; "
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/WorldGesture] Screen boundary; "
                 + "quarantined contacts=" + blocked.size()
             );
         }
@@ -116,10 +115,15 @@ public final class NativeWorldGestureRuntime {
             && settings.get(Option.CROSSHAIR)
             && settings.get(Option.ADAPTIVE);
 
+        setLive(next);
+    }
+
+    private static void setLive(boolean next) {
         if (next == live)
             return;
 
-        GESTURES.cancel();
+        screenBoundary();
+        CameraBoundary.advance();
         NativeWorldActions.clear();
         MiningGesture.end();
 
@@ -130,8 +134,7 @@ public final class NativeWorldGestureRuntime {
 
         live = next;
 
-        System.out.println(
-            "[QMKraft/WorldGesture] Native output "
+        sulcraft.qmkraft.core.diagnostics.Diagnostics.info(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/WorldGesture] Native output "
             + (live ? "enabled" : "disabled")
         );
     }
@@ -160,9 +163,7 @@ public final class NativeWorldGestureRuntime {
         WorldGestureTracker.Decision decision
     ) {
         if (TRACE) {
-            System.out.println(
-                "[QMKraft/WorldGesture] "
-                + decision.transition()
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/WorldGesture] " + decision.transition()
             );
         }
 
@@ -268,6 +269,21 @@ public final class NativeWorldGestureRuntime {
     public static void update() {
         var mc = Minecraft.getInstance();
 
+        if (!sulcraft.qmkraft.compat.enhanced
+                .EnhancedPresence.supported()) {
+
+            setLive(
+                NATIVE
+                && TouchRuntime.ready()
+                && InputSettings.current().get(Option.WORLD_GESTURES)
+                && sulcraft.qmkraft.core.WidgetRuntime
+                    .hudVisibility().gameplayEnabled()
+                && mc.player != null
+                && mc.gui.screen() == null
+                && mc.isWindowActive()
+            );
+        }
+
         var events =
             TouchRuntime.tracker().drainEvents();
 
@@ -310,7 +326,7 @@ public final class NativeWorldGestureRuntime {
                 break;
             }
 
-            if (widgetOwned)
+            if (widgetOwned || !live)
                 continue;
 
             GESTURES.accept(
@@ -323,10 +339,12 @@ public final class NativeWorldGestureRuntime {
 
         NativeWidgetRouting.update();
 
-        GESTURES.advance(
-            System.nanoTime(),
-            aspect
-        );
+        if (live) {
+            GESTURES.advance(
+                System.nanoTime(),
+                aspect
+            );
+        }
 
         if (!live || heldAction == null)
             return;

@@ -1,5 +1,8 @@
 package sulcraft.qmkraft.compat.minecraft.v26_3.texture;
 
+import sulcraft.qmkraft.core.diagnostics.Diagnostics;
+import sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category;
+
 import com.mojang.blaze3d.platform.NativeImage;
 
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -107,10 +110,8 @@ public final class InputPackIconCache implements AutoCloseable {
             return id;
 
         } catch (IOException | RuntimeException e) {
-            System.err.println(
-                "[QMKraft] Cannot load icon for "
-                    + entry.name() + ": " + e.getMessage()
-            );
+            Diagnostics.error(Category.INPUTPACKS, "[QMKraft] Cannot load icon for "
+                    + entry.name() + ": " + e.getMessage());
 
             return FALLBACK;
 

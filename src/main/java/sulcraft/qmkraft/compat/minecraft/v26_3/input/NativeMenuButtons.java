@@ -132,8 +132,7 @@ public final class NativeMenuButtons {
                     mc.pauseGame(false);
                 }
 
-                System.out.println(
-                    "[QMKraft/Menu] Opened " + id
+                sulcraft.qmkraft.core.diagnostics.Diagnostics.debug(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/Menu] Opened " + id
                 );
 
                 return;

@@ -38,7 +38,8 @@ public abstract class KeyboardInputMixin extends ClientInput {
     private void qmkraft$sampleJoystick(CallbackInfo ci) {
         var mc = Minecraft.getInstance();
 
-        if (mc.player != null && mc.gui.screen() == null) {
+        if (sulcraft.qmkraft.core.diagnostics.Diagnostics.movementTraceEnabled()
+                && mc.player != null && mc.gui.screen() == null) {
             var keys = this.keyPresses;
 
             boolean space = mc.options.keyJump.isDown();
@@ -52,24 +53,24 @@ public abstract class KeyboardInputMixin extends ClientInput {
                     .input.NativeHeldKeys.isDown("key.jump");
 
             if (space || rawSpace || touchSpace) {
-                System.out.printf(
-                    "[QMKraft/JumpSources] raw=%b touch=%b effective=%b focused=%b%n",
+                sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT,
+    String.format(java.util.Locale.ROOT, "[QMKraft/JumpSources] raw=%b touch=%b effective=%b focused=%b",
                     rawSpace, touchSpace, space,
-                    mc.isWindowActive()
-                );
+                    mc.isWindowActive())
+);
             }
 
             boolean forward = mc.options.keyUp.isDown();
 
             if (space || forward || keys.jump() || keys.forward()) {
-                System.out.printf(
-                    "[QMKraft/Keyboard] jumpKey=%b forwardKey=%b jumpInput=%b forwardInput=%b implementation=%s%n",
+                sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT,
+    String.format(java.util.Locale.ROOT, "[QMKraft/Keyboard] jumpKey=%b forwardKey=%b jumpInput=%b forwardInput=%b implementation=%s",
                     space,
                     forward,
                     keys.jump(),
                     keys.forward(),
-                    mc.player.input.getClass().getName()
-                );
+                    mc.player.input.getClass().getName())
+);
             }
         }
 
@@ -121,18 +122,19 @@ public abstract class KeyboardInputMixin extends ClientInput {
 
         long now = System.nanoTime();
 
-        if (held != qmkraft$wasHeld ||
-            (held && now - qmkraft$lastLog >= 200_000_000L)) {
+        if (sulcraft.qmkraft.core.diagnostics.Diagnostics.movementTraceEnabled()
+                && (held != qmkraft$wasHeld ||
+            (held && now - qmkraft$lastLog >= 200_000_000L))) {
 
-            System.out.printf(
-                java.util.Locale.ROOT,
-                "[QMKraft/Joystick] held=%b x=%.3f y=%.3f magnitude=%.3f sprint=%b%n",
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT,
+    String.format(java.util.Locale.ROOT,
+                "[QMKraft/Joystick] held=%b x=%.3f y=%.3f magnitude=%.3f sprint=%b",
                 held,
                 state.x(),
                 state.y(),
                 state.magnitude(),
-                state.sprint()
-            );
+                state.sprint())
+);
 
             qmkraft$lastLog = now;
         }

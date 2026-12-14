@@ -1,5 +1,8 @@
 package sulcraft.qmkraft.compat.fabric;
 
+import sulcraft.qmkraft.core.diagnostics.Diagnostics;
+import sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category;
+
 import net.fabricmc.loader.api.FabricLoader;
 
 import sulcraft.qmkraft.core.WidgetRuntime;
@@ -24,18 +27,14 @@ public final class OptionalProviders {
             "mods/keybinds", keybindings
         );
 
-        System.out.println(
-            "[QMKraft] Registered native keybinding directory"
-        );
+        Diagnostics.info(Category.COMPATIBILITY, "[QMKraft] Registered native keybinding directory");
 
         WidgetRuntime.actions().register(
             "minecraft",
             new sulcraft.qmkraft.compat.minecraft.v26_3.MinecraftActionProvider()
         );
 
-        System.out.println(
-            "[QMKraft] Registered Minecraft action provider"
-        );
+        Diagnostics.info(Category.COMPATIBILITY, "[QMKraft] Registered Minecraft action provider");
 
         register(
             "effortlessbuilding",
@@ -54,12 +53,9 @@ public final class OptionalProviders {
                 "mods/configs", directory
             );
 
-            System.out.println(
-                "[QMKraft] Registered native configuration directory"
-            );
+            Diagnostics.info(Category.COMPATIBILITY, "[QMKraft] Registered native configuration directory");
         } catch (RuntimeException | LinkageError error) {
-            System.err.println("[QMKraft] Configuration directory unavailable");
-            error.printStackTrace();
+            Diagnostics.error(Category.COMPATIBILITY, "[QMKraft] Configuration directory unavailable", error);
         }
     }
 
@@ -78,10 +74,8 @@ public final class OptionalProviders {
             .getVersion().getFriendlyString();
 
         if (!version.equals(installed)) {
-            System.out.println(
-                "[QMKraft] Unsupported " + modId
-                + " version: " + installed
-            );
+            Diagnostics.info(Category.COMPATIBILITY, "[QMKraft] Unsupported " + modId
+                + " version: " + installed);
             return;
         }
 
@@ -93,19 +87,13 @@ public final class OptionalProviders {
 
             WidgetRuntime.actions().register(modId, provider);
 
-            System.out.println(
-                "[QMKraft] Registered provider: "
-                + modId + " " + installed
-            );
+            Diagnostics.info(Category.COMPATIBILITY, "[QMKraft] Registered provider: "
+                + modId + " " + installed);
 
         } catch (ReflectiveOperationException
                 | RuntimeException | LinkageError error) {
 
-            System.err.println(
-                "[QMKraft] Failed to load provider: " + modId
-            );
-
-            error.printStackTrace();
+            Diagnostics.error(Category.COMPATIBILITY, "[QMKraft] Failed to load provider: " + modId, error);
         }
     }
 }

@@ -1,5 +1,8 @@
 package sulcraft.qmkraft.compat.fabric;
 
+import sulcraft.qmkraft.core.diagnostics.Diagnostics;
+import sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category;
+
 import net.fabricmc.loader.api.FabricLoader;
 import sulcraft.qmkraft.core.WidgetRuntime;
 import sulcraft.qmkraft.compat.tweakeroo.v0_30_1.TweakerooStateProvider;
@@ -18,9 +21,7 @@ public final class OptionalStateProviders {
 
         if (!version.equals("0.30.1")
                 && !version.equals("0.30.1+mc26.3")) {
-            System.out.println(
-                "[QMKraft] Unsupported Tweakeroo state API: " + version
-            );
+            Diagnostics.info(Category.COMPATIBILITY, "[QMKraft] Unsupported Tweakeroo state API: " + version);
             return;
         }
 
@@ -29,15 +30,10 @@ public final class OptionalStateProviders {
                 "tweakeroo", new TweakerooStateProvider()
             );
 
-            System.out.println(
-                "[QMKraft] Registered Tweakeroo state provider"
-            );
+            Diagnostics.info(Category.COMPATIBILITY, "[QMKraft] Registered Tweakeroo state provider");
         } catch (ReflectiveOperationException |
                  RuntimeException | LinkageError error) {
-            System.err.println(
-                "[QMKraft] Tweakeroo state provider unavailable"
-            );
-            error.printStackTrace();
+            Diagnostics.error(Category.COMPATIBILITY, "[QMKraft] Tweakeroo state provider unavailable", error);
         }
     }
 }

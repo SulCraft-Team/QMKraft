@@ -24,9 +24,7 @@ public final class MinecraftWidgetAudio {
                 sound.effectiveVolume()
             ));
         } catch (RuntimeException error) {
-            System.err.println(
-                "[QMKraft] Could not play sound: " + sound.id()
-            );
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.warn(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUTPACKS, "[QMKraft] Could not play sound: " + sound.id(), error);
         }
     }
 }

@@ -60,8 +60,7 @@ public final class SdlTouchSource {
 
         if (SDLEvents.SDL_AddEventWatch(callback, 0L)) {
             watch = callback;
-            System.out.println(
-                "[QMKraft] Independent SDL touch observer installed"
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.info(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.COMPATIBILITY, "[QMKraft] Independent SDL touch observer installed"
             );
         } else {
             callback.free();
@@ -88,16 +87,16 @@ public final class SdlTouchSource {
 
             switch (type) {
                 case SDLEvents.SDL_EVENT_FINGER_DOWN ->
-                    System.out.println("[QMKraft/GuiInput] SDL FINGER_DOWN");
+                    sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/GuiInput] SDL FINGER_DOWN");
 
                 case SDLEvents.SDL_EVENT_FINGER_UP ->
-                    System.out.println("[QMKraft/GuiInput] SDL FINGER_UP");
+                    sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/GuiInput] SDL FINGER_UP");
 
                 case SDLEvents.SDL_EVENT_MOUSE_BUTTON_DOWN ->
-                    System.out.println("[QMKraft/GuiInput] SDL MOUSE_DOWN");
+                    sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/GuiInput] SDL MOUSE_DOWN");
 
                 case SDLEvents.SDL_EVENT_MOUSE_BUTTON_UP ->
-                    System.out.println("[QMKraft/GuiInput] SDL MOUSE_UP");
+                    sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/GuiInput] SDL MOUSE_UP");
 
                 default -> {}
             }
@@ -156,8 +155,7 @@ public final class SdlTouchSource {
                 }
 
                 if (debugTouchLog()) {
-                    System.out.println(
-                        "[QMKraft/SDL] type=" + type
+                    sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/SDL] type=" + type
                         + " device=" + f.touchID()
                         + " finger=" + f.fingerID()
                         + " active=" + TRACKER.snapshot().size()

@@ -40,10 +40,7 @@ public final class StateRegistry {
             );
         } catch (RuntimeException | LinkageError error) {
             if (failed.add(namespace)) {
-                System.err.println(
-                    "[QMKraft] Disabled state provider: " + namespace
-                );
-                error.printStackTrace();
+                sulcraft.qmkraft.core.diagnostics.Diagnostics.error(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.COMPATIBILITY, "[QMKraft] Disabled state provider: " + namespace, error);
             }
 
             return FeatureState.UNAVAILABLE;

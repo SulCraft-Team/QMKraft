@@ -55,8 +55,7 @@ public final class EnhancedBindingBackend
         if (useNative(action)) {
             boolean success = NATIVE.tap(action);
 
-            System.out.println(
-                "[QMKraft/Native] " + action
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.debug(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/Native] " + action
                 + " dispatched=" + success
             );
 

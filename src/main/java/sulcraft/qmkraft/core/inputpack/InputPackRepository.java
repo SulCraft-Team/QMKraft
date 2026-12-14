@@ -291,7 +291,8 @@ public final class InputPackRepository {
             entry.name(),
             profile.layouts(),
             profile.actionSounds(),
-            profile.gestureDefaults()
+            profile.gestureDefaults(),
+            profile.defaultVisibility()
         );
     }
 

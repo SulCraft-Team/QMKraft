@@ -1,5 +1,8 @@
 package sulcraft.qmkraft.core.input;
 
+import sulcraft.qmkraft.core.diagnostics.Diagnostics;
+import sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category;
+
 import java.util.Objects;
 import java.util.Set;
 
@@ -27,12 +30,10 @@ public final class TouchRuntime {
 
         backend = provider;
 
-        System.out.println(
-            "[QMKraft/Touch] Backend: "
+        Diagnostics.info(Category.COMPATIBILITY, "[QMKraft/Touch] Backend: "
             + provider.id()
             + " capabilities="
-            + provider.capabilities()
-        );
+            + provider.capabilities());
     }
 
     public static void install() {

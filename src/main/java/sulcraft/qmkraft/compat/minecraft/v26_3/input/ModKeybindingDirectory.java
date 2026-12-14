@@ -1,5 +1,8 @@
 package sulcraft.qmkraft.compat.minecraft.v26_3.input;
 
+import sulcraft.qmkraft.core.diagnostics.Diagnostics;
+import sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category;
+
 import java.util.*;
 import sulcraft.qmkraft.core.settings.GeneratedGrid;
 
@@ -162,17 +165,13 @@ public final class ModKeybindingDirectory
 
         groups = List.copyOf(result);
 
-        System.out.println(
-            "[QMKraft/Keybinds] Discovered "
-            + groups.size() + " groups"
-        );
+        Diagnostics.info(Category.COMPATIBILITY, "[QMKraft/Keybinds] Discovered "
+            + groups.size() + " groups");
 
         for (var group : groups) {
-            System.out.println(
-                "[QMKraft/Keybinds] "
+            Diagnostics.info(Category.COMPATIBILITY, "[QMKraft/Keybinds] "
                 + group.name() + ": "
-                + group.entries().size() + " bindings"
-            );
+                + group.entries().size() + " bindings");
         }
     }
 

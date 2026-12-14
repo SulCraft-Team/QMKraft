@@ -1,5 +1,8 @@
 package sulcraft.qmkraft.compat.minecraft.v26_3.input;
 
+import sulcraft.qmkraft.core.diagnostics.Diagnostics;
+import sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category;
+
 import java.util.HashSet;
 
 import sulcraft.qmkraft.core.FingerIdentity;
@@ -56,9 +59,7 @@ public final class HudModeTransitions {
 
         TouchOwnership.clearLegacyClaims();
 
-        System.out.println(
-            "[QMKraft/HUD] " + old + " -> " + current
-            + "; quarantined contacts=" + contacts.size()
-        );
+        Diagnostics.info(Category.SETTINGS, "[QMKraft/HUD] " + old + " -> " + current
+            + "; quarantined contacts=" + contacts.size());
     }
 }

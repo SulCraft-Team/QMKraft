@@ -7,6 +7,7 @@ import net.minecraft.client.MouseHandler;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -14,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sulcraft.qmkraft.core.FingerIdentity;
 import sulcraft.qmkraft.core.WidgetRuntime;
 import sulcraft.qmkraft.core.input.CameraTracker;
+import sulcraft.qmkraft.compat.minecraft.v26_3.input.CameraBoundary;
 
 
 @Mixin(MouseHandler.class)
@@ -23,8 +25,35 @@ public abstract class MouseCameraMixin {
     private final CameraTracker qmkraft$camera =
         new CameraTracker();
 
+    @Shadow
+    private double accumulatedDX;
+
+    @Shadow
+    private double accumulatedDY;
+
+    @Unique
+    private long qmkraft$observedScreenEpoch;
+
     @Unique
     private long qmkraft$lastLog;
+
+    @Inject(
+        method = "handleAccumulatedMovement",
+        at = @At("HEAD")
+    )
+    private void qmkraft$resetCameraBoundary(CallbackInfo ci) {
+        if (qmkraft$observedScreenEpoch == CameraBoundary.epoch())
+            return;
+
+        qmkraft$observedScreenEpoch = CameraBoundary.epoch();
+        qmkraft$camera.clear();
+
+        if (TouchRuntime.touchMousePressed()
+                || !TouchRuntime.tracker().snapshot().isEmpty()) {
+            accumulatedDX = 0;
+            accumulatedDY = 0;
+        }
+    }
 
     @Inject(
         method = "handleAccumulatedMovement",
@@ -55,6 +84,11 @@ public abstract class MouseCameraMixin {
                     return false;
                 }
 
+                if (sulcraft.qmkraft.compat.minecraft.v26_3
+                        .input.NativeWorldGestureRuntime
+                        .blockedByScreen(finger))
+                    return false;
+
                 // Keep an existing camera contact until lift.
                 if (qmkraft$camera.owns(finger))
                     return true;
@@ -82,13 +116,14 @@ public abstract class MouseCameraMixin {
 
         long now = System.nanoTime();
 
-        if (now - qmkraft$lastLog >= 150_000_000L) {
+        if (sulcraft.qmkraft.core.diagnostics.Diagnostics.movementTraceEnabled()
+                && now - qmkraft$lastLog >= 150_000_000L) {
 
-            System.out.printf(
-                java.util.Locale.ROOT,
-                "[QMKraft/Camera] dx=%.5f dy=%.5f%n",
-                turn.x(), turn.y()
-            );
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT,
+    String.format(java.util.Locale.ROOT,
+                "[QMKraft/Camera] dx=%.5f dy=%.5f",
+                turn.x(), turn.y())
+);
 
             qmkraft$lastLog = now;
         }

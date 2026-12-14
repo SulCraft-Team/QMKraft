@@ -73,8 +73,7 @@ public abstract class CrosshairGestureMixin {
             sul$select(player);
 
             if (InputSettings.current().get(Option.TRACE)) {
-                System.out.println(
-                    "[QMKraft] Gesture: " + sul$gestureMode
+                sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft] Gesture: " + sul$gestureMode
                     + " main=" + player.getMainHandItem()
                     + " off=" + player.getOffhandItem()
                 );

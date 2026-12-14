@@ -14,7 +14,11 @@
     "GuiTouchBoundaryMixin",
     "ContainerInventoryButtonMixin",
     "NativeHudMixin",
-    "NativeSyntheticMouseMixin"
+    "NativeSyntheticMouseMixin",
+    "OptionsSubScreenMixin",
+    "KeyboardOverlayMixin",
+    "KeyboardFieldMixin",
+    "KeyboardMouseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

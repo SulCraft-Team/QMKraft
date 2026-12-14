@@ -50,11 +50,8 @@ public final class ActionRegistry {
 
     private void fail(Resolved resolved, Throwable error) {
         if (failed.add(resolved.namespace())) {
-            System.err.println(
-                "[QMKraft] Disabled provider: "
-                + resolved.namespace()
-            );
-            error.printStackTrace();
+            sulcraft.qmkraft.core.diagnostics.Diagnostics.error(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.COMPATIBILITY, "[QMKraft] Disabled provider: "
+                + resolved.namespace(), error);
         }
     }
 
