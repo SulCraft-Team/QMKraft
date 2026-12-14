@@ -1,5 +1,7 @@
 package sulcraft.qmkraft.compat.minecraft.v26_3.input;
 
+import sulcraft.qmkraft.core.input.TouchRuntime;
+
 import java.util.HashSet;
 import java.util.Set;
 
@@ -71,7 +73,7 @@ public final class NativeMenuButtons {
 
     public static void update() {
         var mc = Minecraft.getInstance();
-        var fingers = SdlTouchSource.tracker().snapshot();
+        var fingers = TouchRuntime.tracker().snapshot();
 
         var down = new HashSet<Contact>();
 

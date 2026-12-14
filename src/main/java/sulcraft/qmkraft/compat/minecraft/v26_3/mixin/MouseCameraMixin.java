@@ -1,5 +1,7 @@
 package sulcraft.qmkraft.compat.minecraft.v26_3.mixin;
 
+import sulcraft.qmkraft.core.input.TouchRuntime;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 
@@ -12,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import sulcraft.qmkraft.core.FingerIdentity;
 import sulcraft.qmkraft.core.WidgetRuntime;
 import sulcraft.qmkraft.core.input.CameraTracker;
-import sulcraft.qmkraft.compat.minecraft.v26_3.input.SdlTouchSource;
+
 
 @Mixin(MouseHandler.class)
 public abstract class MouseCameraMixin {
@@ -43,7 +45,7 @@ public abstract class MouseCameraMixin {
         }
 
         var turn = qmkraft$camera.update(
-            SdlTouchSource.tracker().snapshot(),
+            TouchRuntime.tracker().snapshot(),
 
             finger -> {
                 if (!sulcraft.qmkraft.compat.minecraft.v26_3

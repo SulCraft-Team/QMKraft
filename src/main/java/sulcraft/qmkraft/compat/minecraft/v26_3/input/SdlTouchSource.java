@@ -11,9 +11,20 @@ public final class SdlTouchSource {
     private static final TouchTracker TRACKER =
         new TouchTracker();
 
-    private static SDL_EventFilter watch;
+    private static volatile SDL_EventFilter watch;
 
     private static volatile boolean touchMouseDown;
+
+    private static volatile boolean touchActivity;
+
+    public static boolean ready() {
+        return watch != null;
+    }
+
+    public static boolean hasTouchActivity() {
+        return touchActivity;
+    }
+
 
     public static boolean touchMousePressed() {
         return touchMouseDown;
@@ -109,6 +120,8 @@ public final class SdlTouchSource {
 
                 if (type == SDLEvents.SDL_EVENT_FINGER_DOWN
                     || type == SDLEvents.SDL_EVENT_FINGER_MOTION) {
+                    touchActivity = true;
+
                     sulcraft.qmkraft.core.WidgetRuntime
                         .hudVisibility().activity(
                             sulcraft.qmkraft.core.input.HudVisibility

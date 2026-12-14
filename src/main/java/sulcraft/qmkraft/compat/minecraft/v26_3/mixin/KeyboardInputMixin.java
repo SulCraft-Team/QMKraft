@@ -1,5 +1,7 @@
 package sulcraft.qmkraft.compat.minecraft.v26_3.mixin;
 
+import sulcraft.qmkraft.core.input.TouchRuntime;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.client.player.ClientInput;
@@ -13,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import sulcraft.qmkraft.core.input.JoystickTracker;
-import sulcraft.qmkraft.compat.minecraft.v26_3.input.SdlTouchSource;
+
 
 @Mixin(KeyboardInput.class)
 public abstract class KeyboardInputMixin extends ClientInput {
@@ -81,7 +83,7 @@ public abstract class KeyboardInputMixin extends ClientInput {
         var window = mc.getWindow();
 
         var state = sulcraft.qmkraft.compat.minecraft.v26_3.input.NativeJoystickRuntime.STICK.update(
-            SdlTouchSource.tracker().snapshot(),
+            TouchRuntime.tracker().snapshot(),
             window.getGuiScaledWidth(),
             window.getGuiScaledHeight()
         );

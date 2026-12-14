@@ -23,7 +23,7 @@ public final class HotbarGeometry {
             && mc.gui.screen() == null
             && !mc.player.isSpectator()
             && !mc.gui.hud.isHidden()
-            && touchVisibility.getAsBoolean();
+            && NativeHudRuntime.active();
     }
 
 

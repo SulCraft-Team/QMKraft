@@ -1,5 +1,7 @@
 package sulcraft.qmkraft.compat.minecraft.v26_3.layout;
 
+import sulcraft.qmkraft.core.input.TouchRuntime;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -42,8 +44,7 @@ public final class JoystickRenderer {
             : Math.round(h * 0.83f);
 
         var visual = stick.visualPosition(
-            sulcraft.qmkraft.compat.minecraft.v26_3.input
-                .SdlTouchSource.tracker().snapshot(),
+            TouchRuntime.tracker().snapshot(),
             window.getGuiScaledWidth(),
             window.getGuiScaledHeight()
         );

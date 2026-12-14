@@ -27,6 +27,15 @@ public final class QMKraft implements ClientModInitializer {
 
         var loader = FabricLoader.getInstance();
 
+        if (!loader.isModLoaded("qmcontainers")) {
+            sulcraft.qmkraft.compat.bundlefix.api
+                .BundleFixRuntime.install(
+                    new sulcraft.qmkraft.compat.fabric.bundlefix
+                        .QMKraftBundleHost()
+                );
+        }
+
+
         var store = new ProfileStore(
             loader.getGameDir().resolve("inputpacks")
         );

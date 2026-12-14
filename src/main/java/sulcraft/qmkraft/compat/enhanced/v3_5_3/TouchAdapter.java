@@ -3,7 +3,6 @@ package sulcraft.qmkraft.compat.enhanced.v3_5_3;
 import dev.isxander.controlify.touch.TouchInput;
 import dev.isxander.controlify.touch.TouchPad;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import sulcraft.qmkraft.core.*;
 import sulcraft.qmkraft.compat.minecraft.v26_3.layout.WidgetLayout;
@@ -18,6 +17,10 @@ public final class TouchAdapter {
     static {
         sulcraft.qmkraft.compat.minecraft.v26_3.layout
             .HotbarGeometry.setTouchVisibility(TouchPad::active);
+
+        sulcraft.qmkraft.compat.minecraft.v26_3.layout
+            .NativeHudRuntime.setActivation(TouchPad::active);
+
     }
 
     private static FingerIdentity identity(TouchInput.Finger f) {
@@ -57,11 +60,6 @@ public final class TouchAdapter {
         WidgetRuntime.registry().clearClaims();
     }
 
-    public static void render(GuiGraphicsExtractor graphics) {
-        if (!TouchPad.active()) return;
 
-        sulcraft.qmkraft.compat.minecraft.v26_3.layout
-            .WidgetRenderer.render(graphics);
-    }
 
 }

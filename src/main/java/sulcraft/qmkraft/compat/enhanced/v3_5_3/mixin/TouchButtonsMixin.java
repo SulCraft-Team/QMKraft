@@ -186,13 +186,5 @@ public abstract class TouchButtonsMixin {
         WidgetRuntime.nativeGestures().clear();
     }
 
-    @Inject(method = "render", at = @At("TAIL"))
-    private static void sulbuttons$render(
-        GuiGraphicsExtractor graphics,
-        @Coerce Object view,
-        boolean placedOnly,
-        CallbackInfo ci
-    ) {
-        if (!placedOnly) TouchAdapter.render(graphics);
-    }
+
 }

@@ -8,5 +8,6 @@
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "plugin": "sulcraft.qmkraft.compat.bundlefix.BundleFixMixinPlugin"
 }

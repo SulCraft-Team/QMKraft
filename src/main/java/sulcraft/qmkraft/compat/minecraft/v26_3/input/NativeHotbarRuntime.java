@@ -1,5 +1,7 @@
 package sulcraft.qmkraft.compat.minecraft.v26_3.input;
 
+import sulcraft.qmkraft.core.input.TouchRuntime;
+
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -42,7 +44,7 @@ public final class NativeHotbarRuntime {
 
         // Fingers crossing a GUI boundary remain consumed
         // until they are physically lifted.
-        for (var finger : SdlTouchSource.tracker().snapshot()) {
+        for (var finger : TouchRuntime.tracker().snapshot()) {
             inventoryContacts.add(new Contact(
                 finger.deviceId(),
                 finger.fingerId(),
@@ -55,7 +57,7 @@ public final class NativeHotbarRuntime {
         selected.clear();
 
         inventoryContacts.removeIf(id ->
-            SdlTouchSource.tracker().snapshot().stream()
+            TouchRuntime.tracker().snapshot().stream()
                 .noneMatch(f ->
                     f.deviceId() == id.device()
                     && f.fingerId() == id.finger()
@@ -83,7 +85,7 @@ public final class NativeHotbarRuntime {
 
         var down = new HashSet<Contact>();
 
-        for (var finger : SdlTouchSource.tracker().snapshot()) {
+        for (var finger : TouchRuntime.tracker().snapshot()) {
             var id = new Contact(
                 finger.deviceId(),
                 finger.fingerId(),

@@ -1,5 +1,7 @@
 package sulcraft.qmkraft.compat.minecraft.v26_3.input;
 
+import sulcraft.qmkraft.core.input.TouchRuntime;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.HitResult;
@@ -71,7 +73,7 @@ public final class NativeWorldGestureRuntime {
 
     public static void screenBoundary() {
         var contacts =
-            SdlTouchSource.tracker().discardScreenEvents();
+            TouchRuntime.tracker().discardScreenEvents();
 
         var blocked =
             new java.util.HashSet<ScreenContact>();
@@ -262,7 +264,7 @@ public final class NativeWorldGestureRuntime {
         var mc = Minecraft.getInstance();
 
         var events =
-            SdlTouchSource.tracker().drainEvents();
+            TouchRuntime.tracker().drainEvents();
 
         if (mc.player == null
                 || mc.gui.screen() != null

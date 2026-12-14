@@ -1,5 +1,7 @@
 package sulcraft.qmkraft.compat.minecraft.v26_3.input;
 
+import sulcraft.qmkraft.core.input.TouchRuntime;
+
 import java.util.Set;
 
 import net.minecraft.client.Minecraft;
@@ -111,7 +113,7 @@ public final class NativeButtonRuntime {
         var sneakFingers =
             new java.util.HashSet<FingerIdentity>();
 
-        for (var finger : SdlTouchSource.tracker().snapshot()) {
+        for (var finger : TouchRuntime.tracker().snapshot()) {
             if (NativeJoystickRuntime.STICK.owns(finger))
                 continue;
 

@@ -12,7 +12,8 @@
     "NativeHeldKeyMixin",
     "ContainerHotbarMixin",
     "GuiTouchBoundaryMixin",
-    "ContainerInventoryButtonMixin"
+    "ContainerInventoryButtonMixin",
+    "NativeHudMixin"
   ],
   "injectors": {
     "defaultRequire": 1

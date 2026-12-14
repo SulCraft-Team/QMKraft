@@ -6,7 +6,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import sulcraft.qmkraft.compat.minecraft.v26_3.input.SdlTouchSource;
+import sulcraft.qmkraft.core.input.TouchRuntime;
+import sulcraft.qmkraft.compat.minecraft.v26_3.input.SdlTouchBackend;
 
 @Mixin(Minecraft.class)
 public abstract class SdlTouchMixin {
@@ -16,6 +17,7 @@ public abstract class SdlTouchMixin {
         boolean advanceGameTime,
         CallbackInfo ci
     ) {
-        SdlTouchSource.install();
+        TouchRuntime.register(SdlTouchBackend.INSTANCE);
+        TouchRuntime.install();
     }
 }

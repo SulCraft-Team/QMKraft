@@ -1,8 +1,7 @@
 package sulcraft.qmkraft.compat.bundlefix.v26_3.mixin;
 
 import net.minecraft.client.Minecraft;
-import sulcraft.qmkraft.core.settings.InputSettings;
-import sulcraft.qmkraft.core.settings.InputSettings.Option;
+import sulcraft.qmkraft.compat.bundlefix.api.BundleFixRuntime;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -44,7 +43,7 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
 
     @Unique
     private boolean qmkraft$bundleEnabled() {
-        if (InputSettings.current().get(Option.BUNDLE_FIX))
+        if (BundleFixRuntime.isEnabled())
             return true;
 
         qmkraft$closeBundlePanel();
@@ -266,8 +265,7 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
             return;
 
         if (qmkraft$heldBundle != null
-                && sulcraft.qmkraft.compat.minecraft.v26_3.input
-                    .SdlTouchSource.touchMousePressed()) {
+                && BundleFixRuntime.touchPressed()) {
             qmkraft$tryPickup();
         }
 
@@ -585,7 +583,7 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
     public boolean qmkraft$consumePanelRelease(MouseButtonEvent event) {
         if (qmkraft$consumeRelease && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
             if (qmkraft$nestTarget != null) {
-                if (InputSettings.current().get(Option.BUNDLE_FIX))
+                if (BundleFixRuntime.isEnabled())
                     qmkraft$finishNest(event);
 
                 qmkraft$clearNest();
@@ -593,7 +591,7 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
                 return true;
             }
 
-            if (InputSettings.current().get(Option.BUNDLE_FIX)) {
+            if (BundleFixRuntime.isEnabled()) {
                 qmkraft$tryPickup();
 
                 if (qmkraft$movingBundle) {
