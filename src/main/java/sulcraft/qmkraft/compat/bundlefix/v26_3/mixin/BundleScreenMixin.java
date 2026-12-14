@@ -6,7 +6,7 @@ import sulcraft.qmkraft.core.settings.InputSettings.Option;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientBundleTooltip;
+import sulcraft.qmkraft.compat.bundlefix.v26_3.BundlePanelLayout;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ServerboundSelectBundleItemPacket;
@@ -14,6 +14,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BundleItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.item.component.BundleContents;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -54,8 +56,197 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
 
     @Unique private int qmkraft$x;
     @Unique private int qmkraft$y;
-    @Unique private int qmkraft$height;
+    @Unique private int qmkraft$page;
+    @Unique private BundlePanelLayout qmkraft$layout;
+    @Unique private BundleContents qmkraft$renderedContents;
     @Unique private boolean qmkraft$consumeRelease;
+
+    @Unique private Slot qmkraft$heldBundle;
+    @Unique private net.minecraft.world.item.ItemStack qmkraft$heldStack;
+    @Unique private long qmkraft$holdStarted;
+    @Unique private boolean qmkraft$movingBundle;
+    @Unique private Slot qmkraft$moveSource;
+
+    @Unique private Slot qmkraft$nestTarget;
+    @Unique private ItemStack qmkraft$nestCarried;
+    @Unique private ItemStack qmkraft$nestDestination;
+    @Unique private long qmkraft$nestStarted;
+    @Unique private boolean qmkraft$nestCancelled;
+
+    @Unique
+    private void qmkraft$clearNest() {
+        qmkraft$nestTarget = null;
+        qmkraft$nestCarried = null;
+        qmkraft$nestDestination = null;
+        qmkraft$nestStarted = 0;
+        qmkraft$nestCancelled = false;
+    }
+
+    @Unique
+    private boolean qmkraft$beginNest(Slot target) {
+        Minecraft mc = Minecraft.getInstance();
+
+        if (mc.gui.screen() instanceof CreativeModeInventoryScreen)
+            return false;
+
+        if (target == null || !target.isActive())
+            return false;
+
+        ItemStack carried = menu.getCarried();
+        ItemStack destination = target.getItem();
+
+        if (carried.get(DataComponents.BUNDLE_CONTENTS) == null
+                || destination.get(DataComponents.BUNDLE_CONTENTS) == null)
+            return false;
+
+        qmkraft$clearNest();
+        qmkraft$nestTarget = target;
+        qmkraft$nestCarried = carried.copy();
+        qmkraft$nestDestination = destination.copy();
+        qmkraft$nestStarted = System.nanoTime();
+        qmkraft$consumeRelease = true;
+
+        return true;
+    }
+
+    @Unique
+    private void qmkraft$finishNest(MouseButtonEvent event) {
+        Slot target = qmkraft$nestTarget;
+
+        if (target == null)
+            return;
+
+        ItemStack carried = qmkraft$nestCarried;
+        ItemStack destination = qmkraft$nestDestination;
+
+        boolean held = System.nanoTime() - qmkraft$nestStarted
+            >= 350_000_000L;
+
+        boolean cancelled = qmkraft$nestCancelled
+            || getHoveredSlot(event.x(), event.y()) != target;
+
+        qmkraft$clearNest();
+
+        Minecraft mc = Minecraft.getInstance();
+
+        if (cancelled || mc.player == null || mc.gameMode == null
+                || !target.isActive()
+                || !ItemStack.matches(menu.getCarried(), carried)
+                || !ItemStack.matches(target.getItem(), destination))
+            return;
+
+        // Short tap: preserve vanilla vacuum behavior.
+        if (!held) {
+            slotClicked(target, target.index, 0,
+                ContainerInput.PICKUP);
+            return;
+        }
+
+        // Long hold: insert carried bundle into destination.
+        if (carried.getCount() != 1 || destination.getCount() != 1
+                || !target.allowModification(mc.player)
+                || !target.mayPickup(mc.player)
+                || !target.mayPlace(carried)
+                || !target.mayPlace(destination)
+                || target.getMaxStackSize(carried) < 1
+                || target.getMaxStackSize(destination) < 1)
+            return;
+
+        // Identical stacks cannot reliably use the swap path.
+        if (ItemStack.isSameItemSameComponents(carried, destination))
+            return;
+
+        BundleContents contents =
+            destination.get(DataComponents.BUNDLE_CONTENTS);
+
+        if (contents == null)
+            return;
+
+        // Validate using copies, never the actual inventory.
+        var preview = contents.asMutable();
+
+        if (preview.tryInsert(carried.copy()) != 1)
+            return;
+
+        ItemStack expected = destination.copy();
+        expected.set(DataComponents.BUNDLE_CONTENTS,
+            preview.toImmutable());
+
+        // Transaction 1: swap the two bundles.
+        slotClicked(target, target.index, 1,
+            ContainerInput.PICKUP);
+
+        if (!ItemStack.matches(menu.getCarried(), destination)
+                || !ItemStack.matches(target.getItem(), carried))
+            return;
+
+        // Transaction 2: vacuum the original carried bundle
+        // into the original destination bundle.
+        slotClicked(target, target.index, 0,
+            ContainerInput.PICKUP);
+
+        if (target.hasItem()
+                || !ItemStack.matches(menu.getCarried(), expected))
+            return;
+
+        // Transaction 3: return the destination to its slot.
+        slotClicked(target, target.index, 0,
+            ContainerInput.PICKUP);
+
+        qmkraft$quietHover = target;
+    }
+
+    @Unique
+    private void qmkraft$clearHold() {
+        qmkraft$heldBundle = null;
+        qmkraft$heldStack = null;
+        qmkraft$holdStarted = 0;
+    }
+
+    @Unique
+    private void qmkraft$beginHold(Slot slot) {
+        qmkraft$heldBundle = slot;
+        qmkraft$heldStack = slot.getItem().copy();
+        qmkraft$holdStarted = System.nanoTime();
+        qmkraft$consumeRelease = true;
+    }
+
+    @Unique
+    private boolean qmkraft$tryPickup() {
+        Slot source = qmkraft$heldBundle;
+
+        if (source == null)
+            return false;
+
+        if (System.nanoTime() - qmkraft$holdStarted
+                < 350_000_000L)
+            return false;
+
+        Minecraft mc = Minecraft.getInstance();
+
+        if (!menu.getCarried().isEmpty()
+                || mc.player == null
+                || mc.gameMode == null
+                || !source.isActive()
+                || !source.mayPickup(mc.player)
+                || !net.minecraft.world.item.ItemStack.matches(
+                    source.getItem(), qmkraft$heldStack)) {
+            qmkraft$clearHold();
+            return false;
+        }
+
+        qmkraft$closeBundlePanel();
+        qmkraft$quietHover = source;
+
+        slotClicked(source, source.index, 0,
+            ContainerInput.PICKUP);
+
+        qmkraft$movingBundle = !menu.getCarried().isEmpty();
+        qmkraft$moveSource = qmkraft$movingBundle ? source : null;
+        qmkraft$consumeRelease = true;
+
+        return qmkraft$movingBundle;
+    }
 
     @Unique
     private BundleContents qmkraft$contents() {
@@ -74,23 +265,29 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
         if (!qmkraft$bundleEnabled())
             return;
 
+        if (qmkraft$heldBundle != null
+                && sulcraft.qmkraft.compat.minecraft.v26_3.input
+                    .SdlTouchSource.touchMousePressed()) {
+            qmkraft$tryPickup();
+        }
+
         BundleContents contents = qmkraft$contents();
 
         if (contents == null || contents.isEmpty()
                 || !menu.getCarried().isEmpty()) {
             qmkraft$bundle = null;
 
-            if (qmkraft$quietHover != null) {
-                Slot hovered = getHoveredSlot(mouseX, mouseY);
+            Slot hover = getHoveredSlot(mouseX, mouseY);
 
-                if (hovered == qmkraft$quietHover
-                        && hovered.getItem()
-                            .get(DataComponents.BUNDLE_CONTENTS) != null) {
-                    ci.cancel();
-                    return;
-                }
+            qmkraft$quietHover = null;
 
-                qmkraft$quietHover = null;
+            // BundleFix owns bundle tooltips while enabled.
+            // Ordinary item tooltips remain vanilla.
+            if (hover != null
+                    && hover.getItem().get(
+                        DataComponents.BUNDLE_CONTENTS) != null) {
+                ci.cancel();
+                return;
             }
 
             return;
@@ -99,13 +296,19 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
         Minecraft mc = Minecraft.getInstance();
         Font font = mc.font;
 
-        ClientBundleTooltip tooltip = new ClientBundleTooltip(contents);
-
-        int w = tooltip.getWidth(font);
-        int h = tooltip.getHeight(font);
-
         int screenW = mc.getWindow().getGuiScaledWidth();
         int screenH = mc.getWindow().getGuiScaledHeight();
+
+        qmkraft$layout = BundlePanelLayout.create(
+            contents.size(), screenW, screenH, qmkraft$page
+        );
+
+        var layout = qmkraft$layout;
+        qmkraft$page = layout.page();
+        qmkraft$renderedContents = contents;
+
+        int w = layout.width();
+        int h = layout.height();
 
         qmkraft$x = Math.max(4, Math.min(
             leftPos + qmkraft$bundle.x + 20,
@@ -117,18 +320,72 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
             screenH - h - 4
         ));
 
-        qmkraft$height = h;
+        int x = qmkraft$x;
+        int y = qmkraft$y;
 
         graphics.nextStratum();
-        graphics.fill(
-            qmkraft$x - 3, qmkraft$y - 3,
-            qmkraft$x + w + 3, qmkraft$y + h + 3,
-            0xF0201828
-        );
 
-        tooltip.extractImage(
-            font, qmkraft$x, qmkraft$y, w, h, graphics
-        );
+        graphics.fill(x - 3, y - 3, x + w + 3, y + h + 3,
+            0xFF705080);
+        graphics.fill(x - 2, y - 2, x + w + 2, y + h + 2,
+            0xFF201828);
+
+        for (int i = 0; i < layout.visibleCount(); i++) {
+            int index = layout.firstIndex() + i;
+            int sx = x + (i % layout.columns()) * 24;
+            int sy = y + (i / layout.columns()) * 24;
+
+            boolean hovered = mouseX >= sx && mouseX < sx + 24
+                && mouseY >= sy && mouseY < sy + 24;
+
+            graphics.fill(sx + 1, sy + 1, sx + 23, sy + 23,
+                hovered ? 0xFF79638A : 0xFF40334D);
+
+            var stack = contents.items().get(index).create();
+
+            graphics.item(stack, sx + 4, sy + 4, index);
+            graphics.itemDecorations(font, stack, sx + 4, sy + 4);
+        }
+
+        int footer = y + layout.gridHeight();
+
+        if (layout.pages() > 1) {
+            graphics.fill(x, footer, x + 24, footer + 24,
+                layout.page() > 0 ? 0xFF665078 : 0xFF302638);
+
+            graphics.fill(x + w - 24, footer, x + w, footer + 24,
+                layout.page() + 1 < layout.pages()
+                    ? 0xFF665078 : 0xFF302638);
+
+            graphics.centeredText(font, "<", x + 12,
+                footer + 8, 0xFFFFFFFF);
+
+            graphics.centeredText(font, ">", x + w - 12,
+                footer + 8, 0xFFFFFFFF);
+
+            graphics.centeredText(font,
+                (layout.page() + 1) + "/" + layout.pages(),
+                x + w / 2, footer + 8, 0xFFFFFFFF);
+
+            footer += 24;
+        }
+
+        float fullness = contents.weight().result()
+            .map(value -> value.floatValue())
+            .orElse(0f);
+
+        fullness = Math.max(0f, Math.min(1f, fullness));
+
+        graphics.fill(x, footer + 3, x + w, footer + 16,
+            0xFF40334D);
+
+        graphics.fill(x + 1, footer + 4,
+            x + 1 + (int)((w - 2) * fullness), footer + 15,
+            fullness >= 1f ? 0xFFCA9840 : 0xFF7861CC);
+
+        graphics.centeredText(font,
+            Math.round(fullness * 100) + "%",
+            x + w / 2, footer + 5, 0xFFFFFFFF);
 
         ci.cancel();
     }
@@ -151,9 +408,16 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
             Slot target = getHoveredSlot(event.x(), event.y());
 
             qmkraft$quietHover = target != null
-                && target.getItem()
+                && (target.getItem()
                     .get(DataComponents.BUNDLE_CONTENTS) != null
+                    || menu.getCarried()
+                        .get(DataComponents.BUNDLE_CONTENTS) != null)
                 ? target : null;
+
+            if (qmkraft$beginNest(target)) {
+                cir.setReturnValue(true);
+                return;
+            }
 
             // Continue through vanilla's item insertion.
             return;
@@ -179,7 +443,12 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
             return;
 
 
+        qmkraft$beginHold(slot);
+
         qmkraft$bundle = slot;
+        qmkraft$page = 0;
+        qmkraft$layout = null;
+        qmkraft$renderedContents = null;
         qmkraft$consumeRelease = true;
         cir.setReturnValue(true);
     }
@@ -189,10 +458,8 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
         MouseButtonEvent event,
         CallbackInfoReturnable<Boolean> cir
     ) {
-        if (qmkraft$consumeRelease && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
-            qmkraft$consumeRelease = false;
+        if (qmkraft$consumePanelRelease(event))
             cir.setReturnValue(true);
-        }
     }
 
     @Inject(method = "mouseDragged", at = @At("HEAD"), cancellable = true)
@@ -200,6 +467,12 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
         MouseButtonEvent event, double dx, double dy,
         CallbackInfoReturnable<Boolean> cir
     ) {
+        if (qmkraft$nestTarget != null
+                && getHoveredSlot(event.x(), event.y())
+                    != qmkraft$nestTarget) {
+            qmkraft$nestCancelled = true;
+        }
+
         if (qmkraft$consumeRelease && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT)
             cir.setReturnValue(true);
     }
@@ -217,34 +490,61 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
         BundleContents contents = qmkraft$contents();
 
         if (contents != null && !contents.isEmpty()) {
+            Slot hovered = getHoveredSlot(event.x(), event.y());
+
+            if (hovered == qmkraft$bundle) {
+                Slot source = qmkraft$bundle;
+
+                qmkraft$closeBundlePanel();
+                qmkraft$quietHover = source;
+                qmkraft$beginHold(source);
+
+                return true;
+            }
+
+            var layout = qmkraft$layout;
+
+            // Never select from stale or not-yet-rendered geometry.
+            if (layout == null
+                    || !contents.equals(qmkraft$renderedContents)) {
+                qmkraft$consumeRelease = true;
+                return true;
+            }
+
             double x = event.x() - qmkraft$x;
             double y = event.y() - qmkraft$y;
 
-            if (x >= -3 && x < 99
-                    && y >= -3 && y < qmkraft$height + 3) {
+            if (x >= -3 && x < layout.width() + 3
+                    && y >= -3 && y < layout.height() + 3) {
 
-                int rows = (Math.min(12, contents.size()) + 3) / 4;
-                int shown = contents.getNumberOfItemsToShow();
+                if (layout.pages() > 1
+                        && y >= layout.gridHeight()
+                        && y < layout.gridHeight() + 24) {
 
-                if (x >= 0 && x < 96 && y >= 0 && y < rows * 24) {
-                    int col = (int) x / 24;
-                    int row = (int) y / 24;
+                    if (x >= 0 && x < 24)
+                        qmkraft$page = Math.max(0, layout.page() - 1);
 
-                    int order = (rows - 1 - row) * 4 + (3 - col);
+                    else if (x >= layout.width() - 24
+                            && x < layout.width())
+                        qmkraft$page = Math.min(
+                            layout.pages() - 1, layout.page() + 1
+                        );
 
-                    if (contents.size() > 12)
-                        order--;
+                    qmkraft$layout = null;
+                    qmkraft$consumeRelease = true;
+                    return true;
+                }
 
-                    int index = shown - 1 - order;
+                int index = layout.indexAt(x, y);
 
-                    if (order >= 0 && index >= 0 && index < shown
-                            && mc.getConnection() != null
-                            && mc.player != null && mc.gameMode != null
-                            && qmkraft$bundle.allowModification(mc.player)) {
+                if (index >= 0 && index < contents.size()
+                        && mc.getConnection() != null
+                        && mc.player != null && mc.gameMode != null
+                        && qmkraft$bundle.allowModification(mc.player)) {
 
+                    Slot source = qmkraft$bundle;
 
-                        Slot source = qmkraft$bundle;
-
+                    if (contents.getSelectedItemIndex() != index) {
                         BundleItem.toggleSelectedItem(
                             source.getItem(), index
                         );
@@ -254,21 +554,24 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
                                 source.index, index
                             )
                         );
-
-                        qmkraft$quietHover = source;
-                        qmkraft$bundle = null;
-
-                        slotClicked(
-                            source, source.index, 1,
-                            ContainerInput.PICKUP
-                        );
                     }
+
+                    qmkraft$quietHover = source;
+                    qmkraft$bundle = null;
+                    qmkraft$layout = null;
+                    qmkraft$renderedContents = null;
+
+                    slotClicked(
+                        source, source.index, 1,
+                        ContainerInput.PICKUP
+                    );
                 }
 
                 qmkraft$consumeRelease = true;
                 return true;
             }
 
+            qmkraft$quietHover = qmkraft$bundle;
             qmkraft$bundle = null;
             qmkraft$consumeRelease = true;
             return true;
@@ -281,6 +584,51 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
     @Override
     public boolean qmkraft$consumePanelRelease(MouseButtonEvent event) {
         if (qmkraft$consumeRelease && event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
+            if (qmkraft$nestTarget != null) {
+                if (InputSettings.current().get(Option.BUNDLE_FIX))
+                    qmkraft$finishNest(event);
+
+                qmkraft$clearNest();
+                qmkraft$consumeRelease = false;
+                return true;
+            }
+
+            if (InputSettings.current().get(Option.BUNDLE_FIX)) {
+                qmkraft$tryPickup();
+
+                if (qmkraft$movingBundle) {
+                    Minecraft mc = Minecraft.getInstance();
+
+                    Slot target = getHoveredSlot(
+                        event.x(), event.y()
+                    );
+
+                    var carried = menu.getCarried();
+
+                    if (target != null
+                            && target != qmkraft$moveSource
+                            && target.isActive()
+                            && !target.hasItem()
+                            && !carried.isEmpty()
+                            && carried.get(
+                                DataComponents.BUNDLE_CONTENTS) != null
+                            && target.mayPlace(carried)
+                            && mc.player != null
+                            && mc.gameMode != null) {
+
+                        qmkraft$quietHover = target;
+
+                        slotClicked(
+                            target, target.index, 0,
+                            ContainerInput.PICKUP
+                        );
+                    }
+                }
+            }
+
+            qmkraft$clearHold();
+            qmkraft$movingBundle = false;
+            qmkraft$moveSource = null;
             qmkraft$consumeRelease = false;
             return true;
         }
@@ -290,8 +638,15 @@ public abstract class BundleScreenMixin implements sulcraft.qmkraft.compat.bundl
 
     @Override
     public void qmkraft$closeBundlePanel() {
+        qmkraft$clearNest();
+        qmkraft$clearHold();
+        qmkraft$movingBundle = false;
+        qmkraft$moveSource = null;
         qmkraft$bundle = null;
         qmkraft$quietHover = null;
+        qmkraft$page = 0;
+        qmkraft$layout = null;
+        qmkraft$renderedContents = null;
     }
 
 }
