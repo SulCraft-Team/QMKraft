@@ -3,7 +3,7 @@
   "id": "qmkraft",
   "version": "${version}",
   "name": "QMKraft",
-  "description": "Customizable touchscreen controls for Controlify Enhanced, with QMK-inspired layers and contextual input.",
+  "description": "Customizable touchscreen controls, Stream Deck mode, contextual input and QMK-inspired layers. Optional Controlify Enhanced integration.",
   "authors": [
     "SulCraft Team"
   ],
@@ -24,7 +24,6 @@
     "fabric-command-api-v2": "*",
     "minecraft": "26.3",
     "java": ">=25",
-    "controlify": "=3.5.3-3.6+mc26.3",
     "fabric-key-mapping-api-v1": "*"
   },
   "mixins": [
@@ -35,7 +34,8 @@
     "qmkraft.inventoryhud.mixins.json"
   ],
   "suggests": {
-    "modmenu": "*"
+    "modmenu": "*",
+    "controlify": "=3.5.3-3.6+mc26.3"
   },
   "license": "AGPL-3.0-only",
   "contact": {

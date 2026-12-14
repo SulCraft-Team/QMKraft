@@ -12,7 +12,8 @@ import sulcraft.qmkraft.core.input.TouchRuntime;
 public final class NativeWidgetRouting {
 
     private static final boolean ENABLED =
-        Boolean.getBoolean("qmkraft.nativeWidgetRouting");
+        !sulcraft.qmkraft.compat.enhanced.EnhancedPresence.supported()
+        || Boolean.getBoolean("qmkraft.nativeWidgetRouting");
 
     private NativeWidgetRouting() {}
 

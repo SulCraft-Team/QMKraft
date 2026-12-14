@@ -25,7 +25,11 @@ public final class ProfileCommands {
                                             .resolve("bindings.txt");
 
                                         int count =
-                                            sulcraft.qmkraft.compat.enhanced.v3_5_3.BindingCatalogue
+                                            sulcraft.qmkraft.compat.minecraft.v26_3.input
+                                                .NativeWidgetRouting.enabled()
+                                            ? sulcraft.qmkraft.compat.minecraft.v26_3.input
+                                                .NativeBindingCatalogue.export(path)
+                                            : sulcraft.qmkraft.compat.enhanced.v3_5_3.BindingCatalogue
                                                 .export(path);
 
                                         command.getSource().sendFeedback(

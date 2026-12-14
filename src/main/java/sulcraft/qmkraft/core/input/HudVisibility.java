@@ -21,6 +21,10 @@ public final class HudVisibility {
                 .InputSettings.Option.STREAM_DECK))
             return Mode.STREAM_DECK;
 
+        if (!sulcraft.qmkraft.compat.enhanced
+                .EnhancedPresence.supported())
+            return Mode.STREAM_DECK;
+
         return Mode.FULL_TOUCH;
     }
 

@@ -13,7 +13,8 @@
     "ContainerHotbarMixin",
     "GuiTouchBoundaryMixin",
     "ContainerInventoryButtonMixin",
-    "NativeHudMixin"
+    "NativeHudMixin",
+    "NativeSyntheticMouseMixin"
   ],
   "injectors": {
     "defaultRequire": 1
