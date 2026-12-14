@@ -1,0 +1,461 @@
+{
+  "schemaVersion": 1,
+  "id": "en-US-tkl",
+  "name": "English (US) Compact TKL",
+  "rows": [
+    [
+      {
+        "label": "Esc",
+        "action": "ESCAPE",
+        "width": 1
+      },
+      {
+        "label": "F1",
+        "action": "F1",
+        "width": 1
+      },
+      {
+        "label": "F2",
+        "action": "F2",
+        "width": 1
+      },
+      {
+        "label": "F3",
+        "action": "F3",
+        "width": 1
+      },
+      {
+        "label": "F4",
+        "action": "F4",
+        "width": 1
+      },
+      {
+        "label": "F5",
+        "action": "F5",
+        "width": 1
+      },
+      {
+        "label": "F6",
+        "action": "F6",
+        "width": 1
+      },
+      {
+        "label": "F7",
+        "action": "F7",
+        "width": 1
+      },
+      {
+        "label": "F8",
+        "action": "F8",
+        "width": 1
+      },
+      {
+        "label": "F9",
+        "action": "F9",
+        "width": 1
+      },
+      {
+        "label": "F10",
+        "action": "F10",
+        "width": 1
+      },
+      {
+        "label": "F11",
+        "action": "F11",
+        "width": 1
+      },
+      {
+        "label": "F12",
+        "action": "F12",
+        "width": 1
+      },
+      {
+        "label": "Hide",
+        "action": "HIDE",
+        "width": 1.5
+      }
+    ],
+    [
+      {
+        "label": "`",
+        "text": "`",
+        "shifted": "~",
+        "width": 1
+      },
+      {
+        "label": "1",
+        "text": "1",
+        "shifted": "!",
+        "width": 1
+      },
+      {
+        "label": "2",
+        "text": "2",
+        "shifted": "@",
+        "width": 1
+      },
+      {
+        "label": "3",
+        "text": "3",
+        "shifted": "#",
+        "width": 1
+      },
+      {
+        "label": "4",
+        "text": "4",
+        "shifted": "$",
+        "width": 1
+      },
+      {
+        "label": "5",
+        "text": "5",
+        "shifted": "%",
+        "width": 1
+      },
+      {
+        "label": "6",
+        "text": "6",
+        "shifted": "^",
+        "width": 1
+      },
+      {
+        "label": "7",
+        "text": "7",
+        "shifted": "&",
+        "width": 1
+      },
+      {
+        "label": "8",
+        "text": "8",
+        "shifted": "*",
+        "width": 1
+      },
+      {
+        "label": "9",
+        "text": "9",
+        "shifted": "(",
+        "width": 1
+      },
+      {
+        "label": "0",
+        "text": "0",
+        "shifted": ")",
+        "width": 1
+      },
+      {
+        "label": "-",
+        "text": "-",
+        "shifted": "_",
+        "width": 1
+      },
+      {
+        "label": "=",
+        "text": "=",
+        "shifted": "+",
+        "width": 1
+      },
+      {
+        "label": "Bksp",
+        "action": "BACKSPACE",
+        "width": 2
+      }
+    ],
+    [
+      {
+        "label": "Tab",
+        "action": "TAB",
+        "width": 1.5
+      },
+      {
+        "label": "q",
+        "text": "q",
+        "shifted": "Q",
+        "width": 1
+      },
+      {
+        "label": "w",
+        "text": "w",
+        "shifted": "W",
+        "width": 1
+      },
+      {
+        "label": "e",
+        "text": "e",
+        "shifted": "E",
+        "width": 1
+      },
+      {
+        "label": "r",
+        "text": "r",
+        "shifted": "R",
+        "width": 1
+      },
+      {
+        "label": "t",
+        "text": "t",
+        "shifted": "T",
+        "width": 1
+      },
+      {
+        "label": "y",
+        "text": "y",
+        "shifted": "Y",
+        "width": 1
+      },
+      {
+        "label": "u",
+        "text": "u",
+        "shifted": "U",
+        "width": 1
+      },
+      {
+        "label": "i",
+        "text": "i",
+        "shifted": "I",
+        "width": 1
+      },
+      {
+        "label": "o",
+        "text": "o",
+        "shifted": "O",
+        "width": 1
+      },
+      {
+        "label": "p",
+        "text": "p",
+        "shifted": "P",
+        "width": 1
+      },
+      {
+        "label": "[",
+        "text": "[",
+        "shifted": "{",
+        "width": 1
+      },
+      {
+        "label": "]",
+        "text": "]",
+        "shifted": "}",
+        "width": 1
+      },
+      {
+        "label": "\\",
+        "text": "\\",
+        "shifted": "|",
+        "width": 1.5
+      }
+    ],
+    [
+      {
+        "label": "Caps",
+        "action": "CAPS",
+        "width": 1.75
+      },
+      {
+        "label": "a",
+        "text": "a",
+        "shifted": "A",
+        "width": 1
+      },
+      {
+        "label": "s",
+        "text": "s",
+        "shifted": "S",
+        "width": 1
+      },
+      {
+        "label": "d",
+        "text": "d",
+        "shifted": "D",
+        "width": 1
+      },
+      {
+        "label": "f",
+        "text": "f",
+        "shifted": "F",
+        "width": 1
+      },
+      {
+        "label": "g",
+        "text": "g",
+        "shifted": "G",
+        "width": 1
+      },
+      {
+        "label": "h",
+        "text": "h",
+        "shifted": "H",
+        "width": 1
+      },
+      {
+        "label": "j",
+        "text": "j",
+        "shifted": "J",
+        "width": 1
+      },
+      {
+        "label": "k",
+        "text": "k",
+        "shifted": "K",
+        "width": 1
+      },
+      {
+        "label": "l",
+        "text": "l",
+        "shifted": "L",
+        "width": 1
+      },
+      {
+        "label": ";",
+        "text": ";",
+        "shifted": ":",
+        "width": 1
+      },
+      {
+        "label": "'",
+        "text": "'",
+        "shifted": "\"",
+        "width": 1
+      },
+      {
+        "label": "Enter",
+        "action": "ENTER",
+        "width": 2.25
+      }
+    ],
+    [
+      {
+        "label": "Shift",
+        "action": "SHIFT",
+        "width": 2.25
+      },
+      {
+        "label": "z",
+        "text": "z",
+        "shifted": "Z",
+        "width": 1
+      },
+      {
+        "label": "x",
+        "text": "x",
+        "shifted": "X",
+        "width": 1
+      },
+      {
+        "label": "c",
+        "text": "c",
+        "shifted": "C",
+        "width": 1
+      },
+      {
+        "label": "v",
+        "text": "v",
+        "shifted": "V",
+        "width": 1
+      },
+      {
+        "label": "b",
+        "text": "b",
+        "shifted": "B",
+        "width": 1
+      },
+      {
+        "label": "n",
+        "text": "n",
+        "shifted": "N",
+        "width": 1
+      },
+      {
+        "label": "m",
+        "text": "m",
+        "shifted": "M",
+        "width": 1
+      },
+      {
+        "label": ",",
+        "text": ",",
+        "shifted": "<",
+        "width": 1
+      },
+      {
+        "label": ".",
+        "text": ".",
+        "shifted": ">",
+        "width": 1
+      },
+      {
+        "label": "/",
+        "text": "/",
+        "shifted": "?",
+        "width": 1
+      },
+      {
+        "label": "Shift",
+        "action": "SHIFT",
+        "width": 1.75
+      },
+      {
+        "label": "↑",
+        "action": "UP",
+        "width": 1
+      },
+      {
+        "label": "Del",
+        "action": "DELETE",
+        "width": 1
+      }
+    ],
+    [
+      {
+        "label": "Ctrl",
+        "action": "CTRL",
+        "width": 1.25
+      },
+      {
+        "label": "Alt",
+        "action": "ALT",
+        "width": 1.25
+      },
+      {
+        "label": "All",
+        "action": "SELECT_ALL",
+        "width": 1.25
+      },
+      {
+        "label": "Copy",
+        "action": "COPY",
+        "width": 1.25
+      },
+      {
+        "label": "Space",
+        "text": " ",
+        "width": 4.25
+      },
+      {
+        "label": "Paste",
+        "action": "PASTE",
+        "width": 1.5
+      },
+      {
+        "label": "Ctrl",
+        "action": "CTRL",
+        "width": 1.25
+      },
+      {
+        "label": "←",
+        "action": "LEFT",
+        "width": 1
+      },
+      {
+        "label": "↓",
+        "action": "DOWN",
+        "width": 1
+      },
+      {
+        "label": "→",
+        "action": "RIGHT",
+        "width": 1
+      }
+    ]
+  ]
+}

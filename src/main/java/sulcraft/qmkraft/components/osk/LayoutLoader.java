@@ -107,7 +107,9 @@ public final class LayoutLoader {
 
                 if (key.action() != null
                         && !key.action().equals("SHIFT")
-                        && !key.action().equals("CAPS")) {
+                        && !key.action().equals("CAPS")
+                        && !key.action().equals("CTRL")
+                        && !key.action().equals("ALT")) {
                     KeyboardHost.Action.valueOf(key.action());
                 }
             }

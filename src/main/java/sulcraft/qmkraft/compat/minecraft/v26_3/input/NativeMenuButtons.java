@@ -7,6 +7,7 @@ import java.util.Set;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import sulcraft.qmkraft.core.WidgetRuntime;
@@ -19,7 +20,126 @@ public final class NativeMenuButtons {
 
     private static final Set<Contact> consumed = new HashSet<>();
 
+    private static ChatScreen chatClosePressed;
+    private static boolean chatCloseArmed;
+
     private NativeMenuButtons() {}
+
+    private static boolean chatCloseContains(
+            double x, double y) {
+
+        var mc = Minecraft.getInstance();
+
+        if (!(mc.gui.screen() instanceof ChatScreen)
+                || mc.player == null)
+            return false;
+
+        var window = mc.getWindow();
+
+        var b = bounds(
+            "chat",
+            window.getGuiScaledWidth(),
+            window.getGuiScaledHeight()
+        );
+
+        return b != null
+            && b.contains((float) x, (float) y);
+    }
+
+    public static boolean pressChatClose(
+            double x, double y) {
+
+        chatClosePressed = null;
+        chatCloseArmed = false;
+
+        if (!chatCloseContains(x, y))
+            return false;
+
+        var mc = Minecraft.getInstance();
+
+        chatClosePressed = (ChatScreen) mc.gui.screen();
+        chatCloseArmed = true;
+
+        var window = mc.getWindow();
+        int w = window.getGuiScaledWidth();
+        int h = window.getGuiScaledHeight();
+
+        // The finger that opened chat must not close it.
+        for (var finger : TouchRuntime.tracker().snapshot()) {
+            if (NativeWorldGestureRuntime.blockedByScreen(finger)
+                    && chatCloseContains(
+                        finger.startX() * w,
+                        finger.startY() * h)) {
+                chatCloseArmed = false;
+                break;
+            }
+        }
+
+        return true;
+    }
+
+    public static boolean releaseChatClose(
+            double x, double y) {
+
+        var pressed = chatClosePressed;
+        boolean armed = chatCloseArmed;
+
+        chatClosePressed = null;
+        chatCloseArmed = false;
+
+        if (pressed == null)
+            return false;
+
+        if (armed
+                && pressed == Minecraft.getInstance().gui.screen()
+                && chatCloseContains(x, y)) {
+            pressed.onClose();
+        }
+
+        return true;
+    }
+
+    public static void renderChatClose(
+            GuiGraphicsExtractor graphics) {
+
+        var mc = Minecraft.getInstance();
+
+        if (!(mc.gui.screen() instanceof ChatScreen)
+                || mc.player == null)
+            return;
+
+        var b = bounds(
+            "chat",
+            graphics.guiWidth(),
+            graphics.guiHeight()
+        );
+
+        if (b == null)
+            return;
+
+        graphics.nextStratum();
+
+        int x = b.x();
+        int y = b.y();
+        int s = b.side();
+
+        graphics.fill(
+            x, y, x + s, y + s, 0x80AAAAAA
+        );
+
+        graphics.fill(
+            x + 1, y + 1,
+            x + s - 1, y + s - 1,
+            0xD0202020
+        );
+
+        graphics.text(
+            mc.font, "X",
+            x + (s - mc.font.width("X")) / 2,
+            y + Math.max(0, (s - 8) / 2),
+            0xFFFFFFFF, false
+        );
+    }
 
     public static NativeButtonRuntime.Bounds bounds(
         String id, int width, int height

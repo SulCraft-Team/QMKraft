@@ -23,10 +23,73 @@ public final class KeyboardOverlay {
 
     private static KeyboardLayout layout;
     private static boolean attempted;
+
+    private static net.minecraft.client.gui.components.EditBox movedField;
+    private static int originalFieldY;
+    private static int appliedFieldY;
+
+    public static void restoreFieldPosition() {
+        if (movedField != null) {
+            if (movedField.getY() == appliedFieldY)
+                movedField.setY(originalFieldY);
+
+            movedField = null;
+        }
+    }
+
+    public static void avoidFocusedField(
+            Screen screen, int w, int h) {
+
+        restoreFieldPosition();
+
+        if (!enabled())
+            return;
+
+        update(screen, w, h);
+
+        if (hidden || layout == null || cells.isEmpty())
+            return;
+
+        if (!(field instanceof
+                net.minecraft.client.gui.components.EditBox box))
+            return;
+
+        int targetY = top - box.getHeight() - 4;
+
+        if (box.getY() <= targetY || targetY < 0)
+            return;
+
+        movedField = box;
+        originalFieldY = box.getY();
+        appliedFieldY = targetY;
+
+        box.setY(targetY);
+    }
+
+
     private static Screen owner;
     private static GuiEventListener field;
     private static boolean hidden;
     private static boolean captured;
+
+    private static final
+        sulcraft.qmkraft.core.input.InputFeedback<Cell> FEEDBACK =
+            new sulcraft.qmkraft.core.input.InputFeedback<>(
+                120_000_000L
+            );
+
+    private static final boolean VISUAL_FEEDBACK =
+        Boolean.parseBoolean(
+            System.getProperty("qmkraft.oskVisual", "true")
+        );
+
+    private record PendingKey(
+        Screen screen,
+        GuiEventListener field,
+        Cell cell
+    ) {}
+
+    private static PendingKey pendingKey;
     private static int top;
     private static int width;
     private static int height;
@@ -54,7 +117,7 @@ public final class KeyboardOverlay {
             attempted = true;
 
             try {
-                layout = KeyboardRuntime.load("en-US")
+                layout = KeyboardRuntime.load("en-US-tkl")
                     .orElse(null);
             } catch (Exception error) {
                 Diagnostics.warn(
@@ -76,6 +139,7 @@ public final class KeyboardOverlay {
             field = next;
             hidden = false;
             STATE.reset();
+            FEEDBACK.clear();
         }
 
         width = w;
@@ -91,14 +155,14 @@ public final class KeyboardOverlay {
             return;
         }
 
-        int panelHeight = Math.min(140, h / 2);
+        int panelHeight = Math.min(170, h * 55 / 100);
         top = h - panelHeight;
 
         int rowHeight = Math.max(
-            1, (panelHeight - 16) / layout.rows().size()
+            1, (panelHeight - 4) / layout.rows().size()
         );
 
-        int y = top + 14;
+        int y = top + 2;
         var result = new ArrayList<Cell>();
 
         for (var row : layout.rows()) {
@@ -145,6 +209,21 @@ public final class KeyboardOverlay {
             ? key.shifted() : key.label();
     }
 
+
+    public static int chatOffset() {
+        var screen = Minecraft.getInstance().gui.screen();
+
+        if (!(screen instanceof
+                net.minecraft.client.gui.screens.ChatScreen)
+                || owner != screen
+                || movedField == null
+                || movedField.getY() != appliedFieldY)
+            return 0;
+
+        return Math.max(
+            0, originalFieldY - appliedFieldY
+        );
+    }
 
     public static int upwardOffset() {
         if (!enabled() || hidden || field == null
@@ -200,17 +279,34 @@ public final class KeyboardOverlay {
             return false;
 
         captured = true;
-
-        if (y < top + 14) {
-            if (x >= width - 48)
-                hidden = true;
-
-            return true;
-        }
+        pendingKey = null;
 
         for (var cell : cells) {
             if (cell.contains(x, y)) {
-                STATE.press(cell.key(), HOST);
+                FEEDBACK.press(cell, System.nanoTime());
+
+                sulcraft.qmkraft.compat.minecraft.v26_3
+                    .audio.KeyboardFeedbackAudio.click(
+                        cell.key().action(),
+                        cell.key().text()
+                    );
+
+                String action = cell.key().action();
+
+                if ("HIDE".equals(action)) {
+                    hidden = true;
+                    STATE.reset();
+
+                } else if ("ENTER".equals(action)
+                        || "ESCAPE".equals(action)) {
+
+                    pendingKey = new PendingKey(
+                        screen, field, cell
+                    );
+
+                } else {
+                    STATE.press(cell.key(), HOST);
+                }
                 break;
             }
         }
@@ -218,11 +314,34 @@ public final class KeyboardOverlay {
         return true;
     }
 
-    public static boolean release() {
+    public static boolean release(double x, double y) {
         if (!captured)
             return false;
 
-        captured = false;
+        var pending = pendingKey;
+        pendingKey = null;
+
+        try {
+            if (pending != null) {
+                var screen = Minecraft.getInstance().gui.screen();
+
+                if (screen == pending.screen()
+                        && MinecraftKeyboardHost.focusedField(screen)
+                            == pending.field()
+                        && pending.cell().contains(x, y)) {
+
+                    STATE.press(
+                        pending.cell().key(),
+                        HOST
+                    );
+                }
+            }
+
+        } finally {
+            // Keep ownership during the screen transition.
+            captured = false;
+        }
+
         return true;
     }
 
@@ -266,35 +385,25 @@ public final class KeyboardOverlay {
 
         graphics.fill(0, top, width, height, 0xFF202328);
 
-        graphics.text(
-            font, "QMKraft Keyboard",
-            4, top + 3, 0xFFDDDDDD, false
-        );
-
-        graphics.fill(
-            width - 48, top + 1,
-            width - 2, top + 13,
-            0xFF454950
-        );
-
-        graphics.text(
-            font, "Hide",
-            width - 36, top + 3,
-            0xFFFFFFFF, false
-        );
-
         for (var cell : cells) {
             var key = cell.key();
 
             boolean active =
                 ("SHIFT".equals(key.action()) && STATE.shift())
-                || ("CAPS".equals(key.action()) && STATE.caps());
+                || ("CAPS".equals(key.action()) && STATE.caps())
+                || ("CTRL".equals(key.action()) && STATE.ctrl())
+                || ("ALT".equals(key.action()) && STATE.alt());
 
             graphics.fill(
                 cell.left(), cell.top(),
                 Math.max(cell.left(), cell.right() - 1),
                 cell.bottom() - 1,
-                active ? 0xFF777D87 : 0xFF454950
+                VISUAL_FEEDBACK
+                    && (FEEDBACK.active(cell, System.nanoTime())
+                        || (pendingKey != null
+                            && pendingKey.cell().equals(cell)))
+                    ? 0xFF929BA8
+                    : active ? 0xFF777D87 : 0xFF454950
             );
 
             String label = label(key);

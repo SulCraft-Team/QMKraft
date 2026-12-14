@@ -18,7 +18,11 @@
     "OptionsSubScreenMixin",
     "KeyboardOverlayMixin",
     "KeyboardFieldMixin",
-    "KeyboardMouseMixin"
+    "KeyboardMouseMixin",
+    "ChatKeyboardHistoryMixin",
+    "ChatKeyboardScreenMixin",
+    "ChatKeyboardSuggestionsMixin",
+    "ChatScreenSuggestionsAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

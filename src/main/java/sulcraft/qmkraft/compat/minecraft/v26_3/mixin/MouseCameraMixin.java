@@ -42,17 +42,24 @@ public abstract class MouseCameraMixin {
         at = @At("HEAD")
     )
     private void qmkraft$resetCameraBoundary(CallbackInfo ci) {
+        if (sulcraft.qmkraft.compat.minecraft.v26_3
+                .osk.KeyboardOverlay.captured()
+                && Minecraft.getInstance().gui.screen() == null) {
+            accumulatedDX = 0;
+            accumulatedDY = 0;
+            qmkraft$camera.clear();
+        }
+
         if (qmkraft$observedScreenEpoch == CameraBoundary.epoch())
             return;
 
         qmkraft$observedScreenEpoch = CameraBoundary.epoch();
         qmkraft$camera.clear();
 
-        if (TouchRuntime.touchMousePressed()
-                || !TouchRuntime.tracker().snapshot().isEmpty()) {
-            accumulatedDX = 0;
-            accumulatedDY = 0;
-        }
+        // Discard movement accumulated in the previous screen,
+        // even when the closing finger has already lifted.
+        accumulatedDX = 0;
+        accumulatedDY = 0;
     }
 
     @Inject(

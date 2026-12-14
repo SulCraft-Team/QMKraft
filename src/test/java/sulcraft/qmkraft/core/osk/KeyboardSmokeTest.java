@@ -171,6 +171,31 @@ public final class KeyboardSmokeTest {
                 .toContentY(screenY, offset) == 180,
             "Input coordinates correctly reversed");
 
+        var feedback =
+            new sulcraft.qmkraft.core.input.InputFeedback<String>(
+                120_000_000L
+            );
+
+        feedback.press("A", 0);
+
+        check(feedback.active("A", 0),
+            "Immediate key feedback");
+
+        feedback.press("B", 50_000_000L);
+
+        check(feedback.active("A", 100_000_000L)
+                && feedback.active("B", 100_000_000L),
+            "Rapid typing preserves separate highlights");
+
+        check(!feedback.active("A", 120_000_000L)
+                && feedback.active("B", 120_000_000L),
+            "Feedback expires independently after 120 ms");
+
+        feedback.clear();
+
+        check(!feedback.active("B", 120_000_000L),
+            "Screen change clears feedback");
+
         System.out.println("ALL OSK TESTS PASSED");
     }
 }

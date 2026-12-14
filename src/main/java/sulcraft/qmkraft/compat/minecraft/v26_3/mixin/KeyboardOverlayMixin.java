@@ -21,7 +21,14 @@ public abstract class KeyboardOverlayMixin {
             int mouseX, int mouseY,
             float partialTick, CallbackInfo ci) {
 
-        // External focus is refreshed during screen extraction.
+        KeyboardOverlay.avoidFocusedField(
+            (Screen) (Object) this,
+            graphics.guiWidth(),
+            graphics.guiHeight()
+        );
+
+        sulcraft.qmkraft.compat.minecraft.v26_3.osk
+            .MinecraftKeyboardHost.clearObservation();
     }
 
 
@@ -42,5 +49,8 @@ public abstract class KeyboardOverlayMixin {
                 graphics
             );
         }
+
+        sulcraft.qmkraft.compat.minecraft.v26_3
+            .input.NativeMenuButtons.renderChatClose(graphics);
     }
 }

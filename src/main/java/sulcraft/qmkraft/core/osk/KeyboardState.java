@@ -3,6 +3,16 @@ package sulcraft.qmkraft.core.osk;
 public final class KeyboardState {
     private boolean shift;
     private boolean caps;
+    private boolean ctrl;
+    private boolean alt;
+
+    public boolean ctrl() {
+        return ctrl;
+    }
+
+    public boolean alt() {
+        return alt;
+    }
 
     public boolean shift() {
         return shift;
@@ -15,6 +25,8 @@ public final class KeyboardState {
     public void reset() {
         shift = false;
         caps = false;
+        ctrl = false;
+        alt = false;
     }
 
     public boolean press(
@@ -34,11 +46,25 @@ public final class KeyboardState {
             return true;
         }
 
+        if ("CTRL".equals(key.action())) {
+            ctrl = !ctrl;
+            return true;
+        }
+
+        if ("ALT".equals(key.action())) {
+            alt = !alt;
+            return true;
+        }
+
         if (key.action() != null) {
-            return host.perform(
+            boolean accepted = host.perform(
                 KeyboardHost.Action.valueOf(key.action()),
-                shift
+                shift, ctrl, alt
             );
+
+            ctrl = false;
+            alt = false;
+            return accepted;
         }
 
         String text = key.text();
@@ -55,7 +81,17 @@ public final class KeyboardState {
             ? key.shifted()
             : text;
 
-        boolean accepted = host.insertText(output);
+        boolean accepted;
+
+        if (ctrl || alt) {
+            accepted = host.shortcut(
+                text, shift, ctrl, alt
+            );
+            ctrl = false;
+            alt = false;
+        } else {
+            accepted = host.insertText(output);
+        }
 
         if (accepted)
             shift = false;

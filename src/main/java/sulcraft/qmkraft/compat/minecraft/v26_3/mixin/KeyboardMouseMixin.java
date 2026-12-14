@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import sulcraft.qmkraft.compat.minecraft.v26_3.osk.KeyboardOverlay;
+import sulcraft.qmkraft.compat.minecraft.v26_3.input.NativeMenuButtons;
 
 @Mixin(value = MouseHandler.class, priority = 1200)
 public abstract class KeyboardMouseMixin {
@@ -27,22 +28,32 @@ public abstract class KeyboardMouseMixin {
         if (info.button() != InputConstants.MOUSE_BUTTON_LEFT)
             return;
 
+        var mc = Minecraft.getInstance();
+        var mouse = mc.mouseHandler;
+
+        double x = mouse.getScaledXPos(mc.getWindow());
+        double y = mouse.getScaledYPos(mc.getWindow());
+
         if (action == 0) {
-            if (KeyboardOverlay.release())
+            boolean menu = NativeMenuButtons.releaseChatClose(x, y);
+            boolean keyboard = KeyboardOverlay.release(x, y);
+
+            if (menu || keyboard)
                 ci.cancel();
 
             return;
         }
 
-        if (!KeyboardOverlay.enabled())
+        if (action != 1)
             return;
 
-        var mc = Minecraft.getInstance();
-        var mouse = mc.mouseHandler;
+        if (NativeMenuButtons.pressChatClose(x, y)) {
+            ci.cancel();
+            return;
+        }
 
-        if (KeyboardOverlay.press(
-                mouse.getScaledXPos(mc.getWindow()),
-                mouse.getScaledYPos(mc.getWindow()))) {
+        if (KeyboardOverlay.enabled()
+                && KeyboardOverlay.press(x, y)) {
             ci.cancel();
         }
     }
