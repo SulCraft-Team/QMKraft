@@ -88,36 +88,8 @@ public final class ContainerHotbarRenderer {
             }
         }
 
-        var button = HotbarGeometry.inventory(w, h);
-
-        if (button != null) {
-            drawAccessory(
-                graphics, button, inventoryLeft
-            );
-
-            int cx = HotbarGeometry.itemCenterX(
-                button, inventoryLeft
-            );
-
-            int cy = h - 11;
-
-            for (int i = -1; i <= 1; i++) {
-                int x = cx + i * 5 - 1;
-
-                graphics.fill(
-                    x + 1, cy,
-                    x + 3, cy + 2,
-                    0x90000000
-                );
-
-                graphics.fill(
-                    x, cy - 1,
-                    x + 2, cy + 1,
-                    0xFFFFFFFF
-                );
-            }
-        }
     }
+
 
     private static void drawAccessory(
         GuiGraphicsExtractor graphics,

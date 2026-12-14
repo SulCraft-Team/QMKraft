@@ -24,6 +24,9 @@ public abstract class GuiTouchBoundaryMixin {
             sulcraft.qmkraft.compat.minecraft.v26_3
                 .input.CameraBoundary.advance();
             sulcraft.qmkraft.compat.minecraft.v26_3.osk.KeyboardOverlay.restoreFieldPosition();
+            sulcraft.qmkraft.compat.minecraft.v26_3
+                .layout.ContainerCloseButton.screenBoundary();
+
             NativeWorldGestureRuntime.screenBoundary();
             sulcraft.qmkraft.compat.minecraft.v26_3
                 .input.NativeHotbarRuntime.screenBoundary();

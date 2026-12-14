@@ -17,6 +17,9 @@
     ],
     "preLaunch": [
       "sulcraft.qmkraft.compat.salt.v0_1_2.SaltCompatibility"
+    ],
+    "jei_mod_plugin": [
+      "sulcraft.qmkraft.compat.jei.v31_14.QMKraftJeiPlugin"
     ]
   },
   "depends": {
@@ -35,7 +38,8 @@
   ],
   "suggests": {
     "modmenu": "*",
-    "controlify": "=3.5.3-3.6+mc26.3"
+    "controlify": "=3.5.3-3.6+mc26.3",
+    "jei": "*"
   },
   "license": "AGPL-3.0-only",
   "contact": {

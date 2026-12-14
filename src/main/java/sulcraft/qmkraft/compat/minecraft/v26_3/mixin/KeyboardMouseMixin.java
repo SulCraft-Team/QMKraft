@@ -37,8 +37,11 @@ public abstract class KeyboardMouseMixin {
         if (action == 0) {
             boolean menu = NativeMenuButtons.releaseChatClose(x, y);
             boolean keyboard = KeyboardOverlay.release(x, y);
+            boolean container =
+                sulcraft.qmkraft.compat.minecraft.v26_3
+                    .layout.ContainerCloseButton.release(x, y);
 
-            if (menu || keyboard)
+            if (menu || keyboard || container)
                 ci.cancel();
 
             return;
@@ -54,6 +57,12 @@ public abstract class KeyboardMouseMixin {
 
         if (KeyboardOverlay.enabled()
                 && KeyboardOverlay.press(x, y)) {
+            ci.cancel();
+            return;
+        }
+
+        if (sulcraft.qmkraft.compat.minecraft.v26_3
+                .layout.ContainerCloseButton.press(x, y)) {
             ci.cancel();
         }
     }

@@ -66,36 +66,6 @@ public abstract class ContainerInventoryButtonMixin {
     ) {
         var mc = Minecraft.getInstance();
 
-        if (screen instanceof AbstractContainerScreen<?>
-                && screen == mc.gui.screen()
-                && mc.player != null
-                && !mc.player.isSpectator()
-                && screen.shouldCloseOnEsc()
-                && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-
-            var window = mc.getWindow();
-
-            var bounds = HotbarGeometry.inventory(
-                window.getGuiScaledWidth(),
-                window.getGuiScaledHeight()
-            );
-
-            if (bounds != null && bounds.contains(
-                    (float) event.x(),
-                    (float) event.y()
-                )) {
-
-                screen.onClose();
-
-                sulcraft.qmkraft.core.diagnostics.Diagnostics.debug(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/Hotbar] Container closed"
-                );
-
-                return true;
-            }
-        }
-
-
-
         if (qmkraft$trace()) {
             sulcraft.qmkraft.core.diagnostics.Diagnostics.trace(sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category.INPUT, "[QMKraft/GuiInput] Screen click x="
                 + event.x()

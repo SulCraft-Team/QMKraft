@@ -16,6 +16,11 @@ repositories {
 
 dependencies {
     compileOnly files(
+        providers.gradleProperty("jei_jar")
+            .getOrElse("libs/jei-26.3-fabric-31.14.0.72.jar")
+    )
+
+    compileOnly files(
         providers.gradleProperty("effortlessbuilding_jar")
             .getOrElse("libs/effortlessbuilding-fabric-26.3-4.3.jar")
     )

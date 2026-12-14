@@ -26,8 +26,13 @@ public abstract class ContainerHotbarMixin {
         float partialTick,
         CallbackInfo ci
     ) {
-        if ((Object) this instanceof AbstractContainerScreen<?>) {
+        if ((Object) this instanceof AbstractContainerScreen<?> screen) {
             ContainerHotbarRenderer.render(graphics);
         }
+
+        sulcraft.qmkraft.compat.minecraft.v26_3
+            .layout.ContainerCloseButton.render(
+                graphics, (Screen) (Object) this
+            );
     }
 }

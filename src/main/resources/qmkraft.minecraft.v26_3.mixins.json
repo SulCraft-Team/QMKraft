@@ -22,7 +22,8 @@
     "ChatKeyboardHistoryMixin",
     "ChatKeyboardScreenMixin",
     "ChatKeyboardSuggestionsMixin",
-    "ChatScreenSuggestionsAccessor"
+    "ChatScreenSuggestionsAccessor",
+    "ContainerGeometryAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
