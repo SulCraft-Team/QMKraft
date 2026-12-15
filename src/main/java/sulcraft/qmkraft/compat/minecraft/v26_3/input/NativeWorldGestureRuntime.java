@@ -293,8 +293,38 @@ public final class NativeWorldGestureRuntime {
                 || !mc.isWindowActive()) {
 
             for (var event : events) {
-                NativeWidgetRouting.route(event);
+                boolean widgetOwned =
+                    NativeWidgetRouting.route(event);
+
                 HudModeTransitions.update();
+
+                var hud = sulcraft.qmkraft.core.WidgetRuntime
+                    .hudVisibility();
+
+                if (event.type() == TouchTracker.EventType.DOWN
+                        && !widgetOwned
+                        && !blockedByScreen(event.finger())
+                        && NativeWidgetRouting.enabled()
+                        && hud.mode() ==
+                            sulcraft.qmkraft.core.input.HudVisibility.Mode.STREAM_DECK
+                        && mc.player != null
+                        && mc.gui.screen() == null
+                        && mc.isWindowActive()) {
+
+                    var transition = hud.automaticActivity(
+                        sulcraft.qmkraft.core.input.AutomaticHudMode
+                            .Activity.WORLD_TOUCH
+                    );
+
+                    if (transition.changed()) {
+                        HudModeTransitions.update();
+                        CameraBoundary.advance();
+
+                        // Discard the remainder of this event batch.
+                        // Existing contacts remain quarantined until lift.
+                        break;
+                    }
+                }
             }
 
             NativeWidgetRouting.update();

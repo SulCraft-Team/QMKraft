@@ -33,6 +33,17 @@ public final class SettingsActions implements ActionProvider {
     }
     @Override public boolean isActive(String action) {
         var o = option(action);
+        if (o == Option.STREAM_DECK
+                && source.get() == InputSettings.current()) {
+
+            var hud = sulcraft.qmkraft.core.WidgetRuntime
+                .hudVisibility();
+
+            if (hud.hudEnabled())
+                return hud.mode() ==
+                    sulcraft.qmkraft.core.input.HudVisibility.Mode.STREAM_DECK;
+        }
+
         return o != null && source.get().get(o);
     }
     @Override public void execute(String action) {
@@ -40,7 +51,24 @@ public final class SettingsActions implements ActionProvider {
         var s = source.get();
         if (o == null || s.readOnly() || s.lockedBy(o) != null) return;
         try {
-            s.set(o, !s.get(o));
+            if (o == Option.STREAM_DECK
+                    && s == InputSettings.current()) {
+
+                var hud = sulcraft.qmkraft.core.WidgetRuntime
+                    .hudVisibility();
+
+                boolean deck = hud.mode() ==
+                    sulcraft.qmkraft.core.input.HudVisibility.Mode.STREAM_DECK;
+
+                if (!hud.hudEnabled())
+                    deck = s.get(o);
+
+                s.set(o, !deck);
+                hud.resetAutomaticMode();
+
+            } else {
+                s.set(o, !s.get(o));
+            }
         } catch (IOException e) {
             // A failed save must not disable the entire action namespace.
             Diagnostics.error(Category.SETTINGS, "[QMKraft] Could not save HUD setting: " + e.getMessage());

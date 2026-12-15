@@ -8,20 +8,76 @@ public final class HudVisibility {
         HIDDEN
     }
 
-    public Mode mode() {
-        var settings = sulcraft.qmkraft.core.settings
-            .InputSettings.current();
+    private final AutomaticHudMode automatic =
+        new AutomaticHudMode();
 
-        if (override == Override.HIDE_ALL
-                || settings.get(sulcraft.qmkraft.core.settings
-                    .InputSettings.Option.HIDE_ALL))
-            return Mode.HIDDEN;
+    private AutomaticHudMode.Policy previousPolicy;
+    private AutomaticHudMode.Mode previousManual;
 
-        if (settings.get(sulcraft.qmkraft.core.settings
-                .InputSettings.Option.STREAM_DECK))
-            return Mode.STREAM_DECK;
+    private AutomaticHudMode.Policy policy() {
+        var s = sulcraft.qmkraft.core.settings.InputSettings.current();
 
-        return Mode.FULL_TOUCH;
+        return new AutomaticHudMode.Policy(
+            s.get(sulcraft.qmkraft.core.settings.InputSettings.Option.AUTOMATIC_HUD)
+                && s.lockedBy(sulcraft.qmkraft.core.settings.InputSettings.Option.STREAM_DECK) == null,
+            s.get(sulcraft.qmkraft.core.settings.InputSettings.Option.CONTROLLER_TO_DECK),
+            s.get(sulcraft.qmkraft.core.settings.InputSettings.Option.KEYBOARD_TO_DECK),
+            s.get(sulcraft.qmkraft.core.settings.InputSettings.Option.WORLD_TOUCH_TO_FULL),
+            s.get(sulcraft.qmkraft.core.settings.InputSettings.Option.CONSUME_RESTORE_TOUCH)
+        );
+    }
+
+    private AutomaticHudMode.Mode manualMode() {
+        return sulcraft.qmkraft.core.settings.InputSettings.current()
+            .get(sulcraft.qmkraft.core.settings.InputSettings.Option.STREAM_DECK)
+            ? AutomaticHudMode.Mode.STREAM_DECK
+            : AutomaticHudMode.Mode.FULL_TOUCH;
+    }
+
+    private boolean hidden() {
+        return override == Override.HIDE_ALL
+            || sulcraft.qmkraft.core.settings.InputSettings.current()
+                .get(sulcraft.qmkraft.core.settings.InputSettings.Option.HIDE_ALL);
+    }
+
+    private void synchronizePreferences(
+        AutomaticHudMode.Mode manual,
+        AutomaticHudMode.Policy policy
+    ) {
+        if (previousManual != manual
+                || !policy.equals(previousPolicy)) {
+            automatic.reset();
+            previousManual = manual;
+            previousPolicy = policy;
+        }
+    }
+
+    public synchronized Mode mode() {
+        var manual = manualMode();
+        var policy = policy();
+
+        synchronizePreferences(manual, policy);
+
+        return Mode.valueOf(
+            automatic.resolve(manual, hidden(), policy).name()
+        );
+    }
+
+    public synchronized AutomaticHudMode.Transition automaticActivity(
+        AutomaticHudMode.Activity activity
+    ) {
+        var manual = manualMode();
+        var policy = policy();
+
+        synchronizePreferences(manual, policy);
+
+        return automatic.activity(
+            activity, manual, hidden(), policy
+        );
+    }
+
+    public synchronized void resetAutomaticMode() {
+        automatic.reset();
     }
 
     public boolean gameplayEnabled() {

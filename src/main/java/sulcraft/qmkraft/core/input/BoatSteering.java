@@ -14,7 +14,7 @@ public final class BoatSteering {
 
     public BoatSteering() {
         this(
-            option("qmkraft.boatSteerEnterDegrees", 45),
+            option("qmkraft.boatSteerEnterDegrees", 40),
             option("qmkraft.boatSteerExitDegrees", 37),
             !"false".equalsIgnoreCase(
                 System.getProperty(
@@ -29,7 +29,7 @@ public final class BoatSteering {
 
         this.enter = Double.isFinite(enter)
             ? Math.max(0, Math.min(80, enter))
-            : 45;
+            : 40;
 
         this.exit = Double.isFinite(exit)
             ? Math.max(0, Math.min(this.enter, exit))

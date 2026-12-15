@@ -158,3 +158,15 @@ tasks.register('entityTapPolicySmokeTest', JavaExec) {
 tasks.named('check') {
     dependsOn tasks.named('entityTapPolicySmokeTest')
 }
+
+tasks.register('automaticHudModeSmokeTest', JavaExec) {
+    group = 'verification'
+    description = 'Tests automatic HUD switching policies'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'sulcraft.qmkraft.core.input.AutomaticHudModeSmokeTest'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('automaticHudModeSmokeTest')
+}
