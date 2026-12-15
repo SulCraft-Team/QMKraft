@@ -35,12 +35,14 @@
     "qmkraft.minecraft.v26_3.mixins.json",
     "qmkraft.bundlefix.mixins.json",
     "qmkraft.inventoryhud.mixins.json",
-    "qmkraft.jei.v31_14.mixins.json"
+    "qmkraft.jei.v31_14.mixins.json",
+    "qmkraft.steamify.v1_4_1.mixins.json"
   ],
   "suggests": {
     "modmenu": "*",
     "controlify": "=3.5.3-3.6+mc26.3",
-    "jei": "*"
+    "jei": "*",
+    "steamify": "=1.4.1"
   },
   "license": "AGPL-3.0-only",
   "contact": {

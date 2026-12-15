@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "package": "sulcraft.qmkraft.compat.steamify.v1_4_1.mixin",
+  "plugin": "sulcraft.qmkraft.compat.steamify.v1_4_1.SteamifyMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "SteamifyActivityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
