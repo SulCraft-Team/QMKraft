@@ -12,6 +12,29 @@ import sulcraft.qmkraft.compat.minecraft.v26_3.input.SdlTouchBackend;
 @Mixin(Minecraft.class)
 public abstract class SdlTouchMixin {
 
+    @org.spongepowered.asm.mixin.Unique
+    private void qmkraft$processPhysicalActivity() {
+        if (!sulcraft.qmkraft.compat.minecraft.v26_3.input
+                .SdlTouchSource.consumePhysicalActivity())
+            return;
+
+        var mc = Minecraft.getInstance();
+
+        if (mc.player == null
+                || mc.gui.screen() != null
+                || !mc.isWindowActive())
+            return;
+
+        var hud = sulcraft.qmkraft.core.WidgetRuntime
+            .hudVisibility();
+
+        hud.automaticActivity(
+            sulcraft.qmkraft.core.input.AutomaticHudMode
+                .Activity.KEYBOARD_MOUSE
+        );
+    }
+
+
     @Inject(method = "tick", at = @At("HEAD"))
     private void qmkraft$sampleWidgets(CallbackInfo ci) {
         sulcraft.qmkraft.compat.minecraft.v26_3.input
@@ -28,6 +51,8 @@ public abstract class SdlTouchMixin {
 
         sulcraft.qmkraft.compat.minecraft.v26_3.input
             .NativeWidgetRouting.initialize();
+
+        qmkraft$processPhysicalActivity();
 
         sulcraft.qmkraft.compat.minecraft.v26_3.input
             .HudModeKeys.update();

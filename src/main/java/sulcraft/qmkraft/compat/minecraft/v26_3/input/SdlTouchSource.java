@@ -17,6 +17,48 @@ public final class SdlTouchSource {
 
     private static volatile boolean touchActivity;
 
+    private static final java.util.concurrent.atomic.AtomicBoolean
+        PHYSICAL_ACTIVITY = new java.util.concurrent.atomic.AtomicBoolean();
+
+    private static final float MOUSE_ACTIVITY_THRESHOLD = 2.0f;
+
+    public static boolean consumePhysicalActivity() {
+        return PHYSICAL_ACTIVITY.getAndSet(false);
+    }
+
+    private static void observePhysicalActivity(
+        SDL_Event event, int type
+    ) {
+        switch (type) {
+            case SDLEvents.SDL_EVENT_KEY_DOWN -> {
+                if (!event.key().repeat())
+                    PHYSICAL_ACTIVITY.set(true);
+            }
+
+            case SDLEvents.SDL_EVENT_MOUSE_BUTTON_DOWN -> {
+                if (event.button().which() != -1)
+                    PHYSICAL_ACTIVITY.set(true);
+            }
+
+            case SDLEvents.SDL_EVENT_MOUSE_WHEEL -> {
+                if (event.wheel().which() != -1)
+                    PHYSICAL_ACTIVITY.set(true);
+            }
+
+            case SDLEvents.SDL_EVENT_MOUSE_MOTION -> {
+                var motion = event.motion();
+
+                if (motion.which() != -1
+                        && Math.hypot(
+                            motion.xrel(), motion.yrel()
+                        ) >= MOUSE_ACTIVITY_THRESHOLD)
+                    PHYSICAL_ACTIVITY.set(true);
+            }
+
+            default -> {}
+        }
+    }
+
     public static boolean ready() {
         return watch != null;
     }
@@ -71,6 +113,8 @@ public final class SdlTouchSource {
         var event = SDL_Event.create(address);
         int type = event.type();
 
+        observePhysicalActivity(event, type);
+
         if ((type == SDLEvents.SDL_EVENT_MOUSE_BUTTON_DOWN
                 || type == SDLEvents.SDL_EVENT_MOUSE_BUTTON_UP)
                 && event.button().which() == -1) {
@@ -105,6 +149,7 @@ public final class SdlTouchSource {
 
         if (type == SDLEvents.SDL_EVENT_WINDOW_FOCUS_LOST) {
             touchMouseDown = false;
+            PHYSICAL_ACTIVITY.set(false);
             TRACKER.clear();
             return true;
         }
