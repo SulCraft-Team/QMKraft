@@ -2,6 +2,7 @@ package sulcraft.qmkraft.core.profile;
 
 import java.io.IOException;
 import sulcraft.qmkraft.core.inputpack.InputPackRepository;
+import sulcraft.qmkraft.core.inputpack.FactoryInputPack;
 import java.nio.file.Path;
 
 import sulcraft.qmkraft.core.WidgetRuntime;
@@ -9,7 +10,7 @@ import sulcraft.qmkraft.core.WidgetRuntime;
 public final class ProfileManager {
     private final ProfileStore store;
 
-    private String activeId = "default";
+    private String activeId = FactoryInputPack.ID;
     private String activeLayout = "gameplay";
 
     private final SelectionStore selectionStore;
@@ -38,7 +39,7 @@ public final class ProfileManager {
 
     public void restoreSelection() throws IOException {
         var selection = selectionStore.load();
-        activate(selection.id(), selection.layout());
+        activate(store.startupId(selection.id(), selection.layout()), selection.layout());
     }
 
     public void select(String id, String layout)

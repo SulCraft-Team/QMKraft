@@ -4,6 +4,7 @@ import sulcraft.qmkraft.core.diagnostics.Diagnostics;
 import sulcraft.qmkraft.core.diagnostics.DiagnosticProvider.Category;
 
 import sulcraft.qmkraft.core.inputpack.InputPackRepository;
+import sulcraft.qmkraft.core.inputpack.FactoryInputPack;
 import sulcraft.qmkraft.core.inputpack.InputPackSource;
 
 import com.google.gson.Gson;
@@ -213,22 +214,41 @@ public final class ProfileStore {
     public ProfileDefinition loadOrCreateDefault()
         throws IOException {
 
-        Files.createDirectories(profiles);
+        return load(FactoryInputPack.ID);
+    }
 
-        boolean exists = repository.discover().stream()
-            .anyMatch(entry -> "default".equals(entry.id()));
+    /** Do not rewrite selections or legacy files. Only recognize stock placeholders. */
+    public String startupId(String selectedId, String layout) throws IOException {
+        if (!"default".equals(selectedId) || !"gameplay".equals(layout))
+            return selectedId;
 
-        if (!exists && Files.notExists(pathFor("default"))) {
-            save(DefaultProfile.create(), false);
+        var entries = repository.discover();
+        var legacy = entries.stream()
+            .filter(entry -> "default".equals(entry.id())).toList();
+
+        if (legacy.isEmpty()) {
+            // A malformed legacy file must not be interpreted as absent.
+            return Files.exists(pathFor("default"), LinkOption.NOFOLLOW_LINKS)
+                ? selectedId : FactoryInputPack.ID;
         }
 
-        return load("default");
+        if (legacy.size() != 1 || !legacy.getFirst().valid()
+                || legacy.getFirst().source().kind() != InputPackSource.Kind.LEGACY_JSON)
+            return selectedId;
+
+        var original = load(selectedId);
+        return (original.equals(DefaultProfile.create())
+                || original.equals(DefaultProfile.prototype()))
+            ? FactoryInputPack.ID : selectedId;
     }
 
     public void save(
         ProfileDefinition profile,
         boolean replace
     ) throws IOException {
+
+        if (FactoryInputPack.ID.equals(profile.id()))
+            throw new IOException("Factory inputpack is read-only. Duplicate first.");
 
         if (!replace) {
             boolean exists = repository.discover().stream()
@@ -250,7 +270,7 @@ public final class ProfileStore {
 
         if (!entry.source().editable()) {
             throw new IOException(
-                "ZIP inputpacks are read-only. Duplicate first."
+                "Read-only inputpack. Duplicate first."
             );
         }
 

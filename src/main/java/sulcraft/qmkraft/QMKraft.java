@@ -78,8 +78,6 @@ public final class QMKraft implements ClientModInitializer {
 
 
         try {
-            store.loadOrCreateDefault();
-
             try {
                 manager.restoreSelection();
             } catch (Exception e) {
@@ -89,7 +87,10 @@ public final class QMKraft implements ClientModInitializer {
                     + e.getMessage()
                 );
 
-                manager.activate("default", "gameplay");
+                manager.activate(
+                    sulcraft.qmkraft.core.inputpack.FactoryInputPack.ID,
+                    "gameplay"
+                );
             }
 
             var profile = store.load(manager.activeId());

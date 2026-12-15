@@ -121,3 +121,15 @@ tasks.register('oskSmokeTest', JavaExec) {
 tasks.named('check') {
     dependsOn tasks.named('oskSmokeTest')
 }
+
+tasks.register('factoryInputPackSmokeTest', JavaExec) {
+    group = 'verification'
+    description = 'Tests the immutable built-in QMKraft inputpack'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'sulcraft.qmkraft.core.profile.FactoryInputPackSmokeTest'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('factoryInputPackSmokeTest')
+}

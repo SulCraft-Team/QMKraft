@@ -19,6 +19,8 @@ public final class SelectionStore {
 
     public Selection load() throws IOException {
         if (Files.notExists(file)) {
+            // Keep the legacy startup alias so customized "default" packs survive.
+            // ProfileStore resolves a missing or stock placeholder to the factory.
             return new Selection("default", "gameplay");
         }
 

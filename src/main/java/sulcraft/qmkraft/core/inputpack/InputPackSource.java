@@ -10,11 +10,12 @@ public record InputPackSource(Path path, Kind kind) {
     public enum Kind {
         DIRECTORY,
         ZIP,
-        LEGACY_JSON
+        LEGACY_JSON,
+        BUNDLED
     }
 
     public boolean editable() {
-        return kind != Kind.ZIP;
+        return kind != Kind.ZIP && kind != Kind.BUNDLED;
     }
 
     public byte[] read(String name, int limit)
@@ -23,7 +24,8 @@ public record InputPackSource(Path path, Kind kind) {
         // Only explicitly supported root-level files.
         if (!name.equals("pack.json")
             && !name.equals("profile.json")
-            && !name.equals("pack.png")) {
+            && !name.equals("pack.png")
+            && !name.equals("README.md")) {
             throw new IOException("Unsupported pack entry");
         }
 
@@ -37,6 +39,7 @@ public record InputPackSource(Path path, Kind kind) {
                 : null;
 
             case ZIP -> readZip(name, limit);
+            case BUNDLED -> FactoryInputPack.read(name, limit);
         };
     }
 

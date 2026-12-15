@@ -313,8 +313,8 @@ public final class InputPackSmokeTest {
         );
 
         check(
-            repository.discover().size() == 3,
-            "All three storage formats discovered"
+            repository.discover().size() == 4,
+            "All three user storage formats plus factory discovered"
         );
 
         boolean rejected = false;

@@ -18,6 +18,7 @@ public final class InputPackRepository {
     private static final int METADATA_LIMIT = 64 * 1024;
     private static final int PROFILE_LIMIT = 2 * 1024 * 1024;
     private static final int ICON_LIMIT = 4 * 1024 * 1024;
+    private static final int README_LIMIT = 256 * 1024;
 
     private static final Gson GSON = new GsonBuilder()
         .setPrettyPrinting()
@@ -70,13 +71,20 @@ public final class InputPackRepository {
         Files.createDirectories(directory);
 
         var entries = new ArrayList<Entry>();
+        entries.add(inspect(FactoryInputPack.source(directory)));
 
         try (var files = Files.list(directory)) {
             for (Path path : files.toList()) {
                 var source = identify(path);
 
                 if (source != null) {
-                    entries.add(inspect(source));
+                    var entry = inspect(source);
+                    if (FactoryInputPack.ID.equals(entry.id())) {
+                        entry = entry.withError(
+                            "Reserved factory inputpack ID: " + entry.id()
+                        );
+                    }
+                    entries.add(entry);
                 }
             }
         }
@@ -84,7 +92,7 @@ public final class InputPackRepository {
         var counts = new HashMap<String, Integer>();
 
         for (var entry : entries) {
-            if (entry.id() != null) {
+            if (entry.id() != null && !FactoryInputPack.ID.equals(entry.id())) {
                 counts.merge(entry.id(), 1, Integer::sum);
             }
         }
@@ -93,7 +101,7 @@ public final class InputPackRepository {
             var entry = entries.get(i);
 
             if (entry.id() != null
-                && counts.get(entry.id()) > 1) {
+                && counts.getOrDefault(entry.id(), 0) > 1) {
                 entries.set(i, entry.withError(
                     "Duplicate inputpack ID: " + entry.id()
                 ));
@@ -188,6 +196,10 @@ public final class InputPackRepository {
                 );
 
                 validateMetadata(metadata);
+                if (source.kind() == InputPackSource.Kind.BUNDLED
+                        && !FactoryInputPack.ID.equals(metadata.id())) {
+                    throw new IOException("Invalid factory inputpack identity");
+                }
 
                 if (!metadata.compatible()) {
                     return new Entry(
@@ -262,6 +274,9 @@ public final class InputPackRepository {
     public Entry find(String id) throws IOException {
         for (var entry : discover()) {
             if (Objects.equals(id, entry.id())) {
+                if (FactoryInputPack.ID.equals(id)
+                        && entry.source().kind() != InputPackSource.Kind.BUNDLED)
+                    continue;
                 if (!entry.valid()) {
                     throw new IOException(entry.error());
                 }
@@ -305,7 +320,7 @@ public final class InputPackRepository {
                 1, profile.id(), profile.name(),
                 "", List.of(), "1.0.0"
             ),
-            null
+            null, null
         );
     }
 
@@ -327,17 +342,22 @@ public final class InputPackRepository {
         );
 
         createContainer(
-            copy, metadata, readIcon(source)
+            copy, metadata, readIcon(source),
+            source.source().kind() == InputPackSource.Kind.BUNDLED
+                ? readDocumentation(source) : null
         );
     }
 
     private void createContainer(
         ProfileDefinition profile,
         InputPackMetadata metadata,
-        byte[] icon
+        byte[] icon,
+        byte[] documentation
     ) throws IOException {
 
         ProfileValidator.validate(profile);
+        if (FactoryInputPack.ID.equals(profile.id()))
+            throw new IOException("Reserved factory inputpack ID");
         validateMetadata(metadata);
 
         if (!profile.id().equals(metadata.id())) {
@@ -383,10 +403,15 @@ public final class InputPackRepository {
                 );
             }
 
+            if (documentation != null) {
+                Files.write(staging.resolve("README.md"), documentation);
+            }
+
             Files.move(staging, destination);
 
         } finally {
             if (Files.isDirectory(staging)) {
+                Files.deleteIfExists(staging.resolve("README.md"));
                 Files.deleteIfExists(staging.resolve("pack.png"));
                 Files.deleteIfExists(staging.resolve("pack.json"));
                 Files.deleteIfExists(staging.resolve("profile.json"));
@@ -451,6 +476,10 @@ public final class InputPackRepository {
             metadata.authors(),
             metadata.version()
         ));
+    }
+
+    public byte[] readDocumentation(Entry entry) throws IOException {
+        return entry.source().read("README.md", README_LIMIT);
     }
 
     public byte[] readIcon(Entry entry) throws IOException {
