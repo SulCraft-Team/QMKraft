@@ -17,6 +17,28 @@ public final class SdlTouchSource {
 
     private static volatile boolean touchActivity;
 
+    public enum InputSource {
+        TOUCH,
+        KEYBOARD_MOUSE,
+        CONTROLLER
+    }
+
+    private static volatile InputSource lastInputSource =
+        InputSource.KEYBOARD_MOUSE;
+
+    public static InputSource lastInputSource() {
+        return lastInputSource;
+    }
+
+    public static void controllerActivity() {
+        lastInputSource = InputSource.CONTROLLER;
+    }
+
+    private static void physicalActivity() {
+        lastInputSource = InputSource.KEYBOARD_MOUSE;
+        PHYSICAL_ACTIVITY.set(true);
+    }
+
     private static final java.util.concurrent.atomic.AtomicBoolean
         PHYSICAL_ACTIVITY = new java.util.concurrent.atomic.AtomicBoolean();
 
@@ -32,17 +54,17 @@ public final class SdlTouchSource {
         switch (type) {
             case SDLEvents.SDL_EVENT_KEY_DOWN -> {
                 if (!event.key().repeat())
-                    PHYSICAL_ACTIVITY.set(true);
+                    physicalActivity();
             }
 
             case SDLEvents.SDL_EVENT_MOUSE_BUTTON_DOWN -> {
                 if (event.button().which() != -1)
-                    PHYSICAL_ACTIVITY.set(true);
+                    physicalActivity();
             }
 
             case SDLEvents.SDL_EVENT_MOUSE_WHEEL -> {
                 if (event.wheel().which() != -1)
-                    PHYSICAL_ACTIVITY.set(true);
+                    physicalActivity();
             }
 
             case SDLEvents.SDL_EVENT_MOUSE_MOTION -> {
@@ -52,7 +74,7 @@ public final class SdlTouchSource {
                         && Math.hypot(
                             motion.xrel(), motion.yrel()
                         ) >= MOUSE_ACTIVITY_THRESHOLD)
-                    PHYSICAL_ACTIVITY.set(true);
+                    physicalActivity();
             }
 
             default -> {}
@@ -161,6 +183,9 @@ public final class SdlTouchSource {
                  SDLEvents.SDL_EVENT_FINGER_CANCELED -> {
 
                 var f = event.tfinger();
+
+                if (type == SDLEvents.SDL_EVENT_FINGER_DOWN)
+                    lastInputSource = InputSource.TOUCH;
 
                 if (type == SDLEvents.SDL_EVENT_FINGER_DOWN
                     || type == SDLEvents.SDL_EVENT_FINGER_MOTION) {

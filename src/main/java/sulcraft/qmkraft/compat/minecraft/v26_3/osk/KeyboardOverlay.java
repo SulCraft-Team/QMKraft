@@ -73,6 +73,14 @@ public final class KeyboardOverlay {
     private static Screen owner;
     private static GuiEventListener field;
     private static boolean hidden;
+    private static boolean activated;
+
+    private static boolean touchInput() {
+        return sulcraft.qmkraft.compat.minecraft.v26_3.input
+            .SdlTouchSource.lastInputSource()
+            == sulcraft.qmkraft.compat.minecraft.v26_3.input
+                .SdlTouchSource.InputSource.TOUCH;
+    }
     private static boolean captured;
 
     private static final
@@ -112,7 +120,9 @@ public final class KeyboardOverlay {
     private KeyboardOverlay() {}
 
     public static boolean enabled() {
-        return true; // Temporary OSK runtime testing
+        return Boolean.parseBoolean(
+            System.getProperty("qmkraft.oskEnabled", "true")
+        );
     }
 
     private static boolean load() {
@@ -141,6 +151,7 @@ public final class KeyboardOverlay {
             owner = screen;
             field = next;
             hidden = false;
+            activated = next != null && touchInput();
             STATE.reset();
             FEEDBACK.clear();
         }
@@ -150,7 +161,11 @@ public final class KeyboardOverlay {
         cells = List.of();
         top = h;
 
-        if (field == null || !load() || w < 32 || h < 40)
+        if (field != null && touchInput())
+            activated = true;
+
+        if (!activated || field == null
+                || !load() || w < 32 || h < 40)
             return;
 
         if (hidden) {
@@ -229,7 +244,7 @@ public final class KeyboardOverlay {
     }
 
     public static int upwardOffset() {
-        if (!enabled() || hidden || field == null
+        if (!enabled() || !activated || hidden || field == null
                 || owner != Minecraft.getInstance().gui.screen()
                 || !HOST.available() || layout == null)
             return 0;
@@ -277,7 +292,7 @@ public final class KeyboardOverlay {
         var mc = Minecraft.getInstance();
         var screen = mc.gui.screen();
 
-        if (screen == null || screen != owner
+        if (!activated || screen == null || screen != owner
                 || field == null || !HOST.available())
             return false;
 
@@ -363,6 +378,7 @@ public final class KeyboardOverlay {
 
     public static boolean covers(double x, double y) {
         return enabled()
+            && activated
             && owner == Minecraft.getInstance().gui.screen()
             && field != null
             && HOST.available()
@@ -375,9 +391,12 @@ public final class KeyboardOverlay {
             Screen screen,
             GuiGraphicsExtractor graphics) {
 
+        if (!enabled())
+            return;
+
         update(screen, graphics.guiWidth(), graphics.guiHeight());
 
-        if (field == null || !load())
+        if (!activated || field == null || !load())
             return;
 
         var font = Minecraft.getInstance().font;

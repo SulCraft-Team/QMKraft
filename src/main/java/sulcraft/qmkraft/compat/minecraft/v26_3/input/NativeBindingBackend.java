@@ -44,6 +44,10 @@ public final class NativeBindingBackend
             name = name.substring("keybinding:".length());
         }
 
+        if (name.startsWith("controlify_modded:")) {
+            name = name.substring("controlify_modded:".length());
+        }
+
         return KeyMapping.get(name);
     }
 

@@ -10,6 +10,8 @@ public final class SteamifyActivity {
     private SteamifyActivity() {}
 
     public static void freshControllerInput() {
+        sulcraft.qmkraft.compat.minecraft.v26_3.input
+            .SdlTouchSource.controllerActivity();
         var mc = Minecraft.getInstance();
 
         if (mc.player == null

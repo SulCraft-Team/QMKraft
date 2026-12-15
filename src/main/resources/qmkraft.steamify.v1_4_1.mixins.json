@@ -4,7 +4,8 @@
   "plugin": "sulcraft.qmkraft.compat.steamify.v1_4_1.SteamifyMixinPlugin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "SteamifyActivityMixin"
+    "SteamifyActivityMixin",
+    "SteamifyKeyboardMixin"
   ],
   "injectors": {
     "defaultRequire": 1
