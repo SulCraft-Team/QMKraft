@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "package": "sulcraft.qmkraft.compat.jei.v31_14.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "sulcraft.qmkraft.compat.jei.v31_14.JeiMixinPlugin",
+  "client": [
+    "IngredientListKeyboardMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

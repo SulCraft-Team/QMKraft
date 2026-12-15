@@ -40,15 +40,33 @@ public final class QMKraftJeiPlugin implements IModPlugin {
 
                     var b = ContainerCloseButton.exclusion(screen);
 
-                    if (b == null)
-                        return List.of();
+                    var areas =
+                        new java.util.ArrayList<Rect2i>();
 
-                    return List.of(new Rect2i(
-                        b.x() - 2,
-                        b.y() - 2,
-                        b.width() + 4,
-                        b.height() + 4
-                    ));
+                    if (b != null) {
+                        areas.add(new Rect2i(
+                            b.x() - 2,
+                            b.y() - 2,
+                            b.width() + 4,
+                            b.height() + 4
+                        ));
+                    }
+
+                    int top = sulcraft.qmkraft.compat.minecraft.v26_3
+                        .osk.KeyboardOverlay.visibleKeyboardTop(screen);
+
+                    if (screen != null
+                            && top >= 0
+                            && top < screen.height) {
+                        areas.add(new Rect2i(
+                            0,
+                            top,
+                            screen.width,
+                            screen.height - top
+                        ));
+                    }
+
+                    return areas;
                 }
             }
         );
@@ -57,6 +75,12 @@ public final class QMKraftJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeAvailable(IJeiRuntime next) {
         runtime = next;
+
+        sulcraft.qmkraft.compat.minecraft.v26_3.osk
+            .MinecraftKeyboardHost.registerExternalFieldDetector(
+                field -> field instanceof
+                    mezz.jei.gui.input.GuiTextFieldFilter
+            );
 
         ContainerCloseButton.registerProvider(
             new CloseScreenProvider() {
@@ -96,6 +120,9 @@ public final class QMKraftJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeUnavailable() {
         runtime = null;
+
+        sulcraft.qmkraft.compat.minecraft.v26_3.osk
+            .MinecraftKeyboardHost.registerExternalFieldDetector(null);
         ContainerCloseButton.registerProvider(null);
     }
 }

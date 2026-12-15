@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 
@@ -16,6 +17,19 @@ import sulcraft.qmkraft.core.osk.KeyboardHost;
 
 public final class MinecraftKeyboardHost implements KeyboardHost {
 
+
+    private static java.util.function.Predicate<GuiEventListener>
+        externalFieldDetector = field -> false;
+
+    public static void registerExternalFieldDetector(
+            java.util.function.Predicate<GuiEventListener> detector) {
+        externalFieldDetector =
+            detector != null ? detector : field -> false;
+    }
+
+    public static boolean externallyManaged(GuiEventListener field) {
+        return field != null && externalFieldDetector.test(field);
+    }
 
     private static Screen observedScreen;
     private static GuiEventListener observedField;
@@ -111,9 +125,15 @@ public final class MinecraftKeyboardHost implements KeyboardHost {
                     || focusedField(screen) != field)
                 break;
 
-            accepted |= field.charTyped(
-                new CharacterEvent(codepoint)
-            );
+            var event = new CharacterEvent(codepoint);
+
+            if (screen instanceof CreativeModeInventoryScreen
+                    && !externallyManaged(field)) {
+                // Let vanilla refresh creative search results.
+                accepted |= screen.charTyped(event);
+            } else {
+                accepted |= field.charTyped(event);
+            }
         }
 
         return accepted;
@@ -288,12 +308,20 @@ public final class MinecraftKeyboardHost implements KeyboardHost {
             return true;
         }
 
+        if (externallyManaged(field)
+                && action != Action.ESCAPE
+                && !action.name().matches("F[0-9]+"))
+            return field.keyPressed(event);
+
         if (action == Action.ENTER
                 || action == Action.TAB
                 || action == Action.UP
                 || action == Action.DOWN
                 || action == Action.ESCAPE
                 || action.name().matches("F[0-9]+"))
+            return screen.keyPressed(event);
+
+        if (screen instanceof CreativeModeInventoryScreen)
             return screen.keyPressed(event);
 
         return field.keyPressed(event);
@@ -430,8 +458,12 @@ public final class MinecraftKeyboardHost implements KeyboardHost {
         if (alt)
             modifiers |= SDL_KMOD_ALT;
 
-        return screen.keyPressed(
-            new KeyEvent(scancode, keycode, modifiers)
-        );
+        var event = new KeyEvent(scancode, keycode, modifiers);
+        var field = focusedField(screen);
+
+        if (externallyManaged(field))
+            return field.keyPressed(event);
+
+        return screen.keyPressed(event);
     }
 }

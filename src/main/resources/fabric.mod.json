@@ -34,7 +34,8 @@
     "qmkraft.allowmobilescroll.mixins.json",
     "qmkraft.minecraft.v26_3.mixins.json",
     "qmkraft.bundlefix.mixins.json",
-    "qmkraft.inventoryhud.mixins.json"
+    "qmkraft.inventoryhud.mixins.json",
+    "qmkraft.jei.v31_14.mixins.json"
   ],
   "suggests": {
     "modmenu": "*",

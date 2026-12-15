@@ -54,6 +54,9 @@ public final class KeyboardOverlay {
                 net.minecraft.client.gui.components.EditBox box))
             return;
 
+        if (MinecraftKeyboardHost.externallyManaged(field))
+            return;
+
         int targetY = top - box.getHeight() - 4;
 
         if (box.getY() <= targetY || targetY < 0)
@@ -248,6 +251,19 @@ public final class KeyboardOverlay {
             Screen screen, int width, int height) {
         if (enabled())
             update(screen, width, height);
+    }
+
+    public static int visibleKeyboardTop(Screen screen) {
+        if (!enabled()
+                || screen == null
+                || screen != owner
+                || hidden
+                || field == null
+                || cells.isEmpty()
+                || MinecraftKeyboardHost.focusedField(screen) != field)
+            return -1;
+
+        return top > 0 && top < height ? top : -1;
     }
 
     public static boolean captured() {
