@@ -50,7 +50,7 @@ public final class FactoryInputPackSmokeTest {
         check(entry.valid() && entry.source().kind() == InputPackSource.Kind.BUNDLED
             && !entry.source().editable(), "Factory is valid and read-only");
         check(entry.metadata().packFormat() == 1
-            && entry.metadata().version().equals("1.0.0"), "Versioned metadata");
+            && entry.metadata().version().equals("1.0.1"), "Versioned metadata");
         var original = store.loadOrCreateDefault();
         check(original.id().equals(id), "Factory is the normal default");
         check(repository.discover().size() == 1, "Fresh repository lists factory");

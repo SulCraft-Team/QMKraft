@@ -133,3 +133,28 @@ tasks.register('factoryInputPackSmokeTest', JavaExec) {
 tasks.named('check') {
     dependsOn tasks.named('factoryInputPackSmokeTest')
 }
+
+
+tasks.register('boatSteeringSmokeTest', JavaExec) {
+    group = 'verification'
+    description = 'Tests vehicle steering assistance'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'sulcraft.qmkraft.core.input.BoatSteeringSmokeTest'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('boatSteeringSmokeTest')
+}
+
+
+tasks.register('entityTapPolicySmokeTest', JavaExec) {
+    group = 'verification'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'sulcraft.qmkraft.core.gesture.EntityTapPolicySmokeTest'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('entityTapPolicySmokeTest')
+}

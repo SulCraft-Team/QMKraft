@@ -28,6 +28,14 @@ public abstract class KeyboardInputMixin extends ClientInput {
     @Unique
     private boolean qmkraft$wasHeld;
 
+    @Unique
+    private final sulcraft.qmkraft.core.input.BoatSteering
+        qmkraft$boatSteering =
+            new sulcraft.qmkraft.core.input.BoatSteering();
+
+    @Unique
+    private Object qmkraft$boatVehicle;
+
     @Inject(method = "tick", at = @At("HEAD"))
     private void qmkraft$sampleNativeButtons(CallbackInfo ci) {
         sulcraft.qmkraft.compat.minecraft.v26_3.input
@@ -81,6 +89,8 @@ public abstract class KeyboardInputMixin extends ClientInput {
                 || !mc.isWindowActive()) {
             sulcraft.qmkraft.compat.minecraft.v26_3.input.NativeJoystickRuntime.STICK.clear();
             qmkraft$wasHeld = false;
+            qmkraft$boatSteering.reset();
+            qmkraft$boatVehicle = null;
             return;
         }
 
@@ -100,12 +110,30 @@ public abstract class KeyboardInputMixin extends ClientInput {
 
         boolean held = sulcraft.qmkraft.compat.minecraft.v26_3.input.NativeJoystickRuntime.STICK.ownsFinger();
 
+        var vehicle = mc.player.getControlledVehicle();
+
+        boolean boat = vehicle instanceof
+            net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+
+        if (!held || !boat || vehicle != qmkraft$boatVehicle) {
+            qmkraft$boatSteering.reset();
+        }
+
+        qmkraft$boatVehicle =
+            held && boat ? vehicle : null;
+
         if (held) {
             var previous = this.keyPresses;
 
             // Convert touchscreen coordinates to Minecraft axes.
             float left = -state.x();
             float forward = -state.y();
+
+            if (boat) {
+                left = qmkraft$boatSteering.filter(
+                    left, forward
+                );
+            }
 
             this.moveVector = new Vec2(left, forward);
 
